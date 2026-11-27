@@ -1,4 +1,4 @@
-# .NET build output
+﻿# .NET build output
 [Bb]in/
 [Oo]bj/
 .vs/
@@ -16,7 +16,6 @@ dist-ssr/
 *.log
 
 # Editor and operating system files
-.idea/
 .vscode/*
 !.vscode/extensions.json
 *.suo
