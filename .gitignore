@@ -1,0 +1,26 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+.vs/
+
+# Node and Vite
+node_modules/
+dist/
+dist-ssr/
+
+# Local environment and logs
+.env
+.env.*
+!.env.example
+*.local
+*.log
+
+# Editor and operating system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
+*.sw?
+.DS_Store
+Thumbs.db
