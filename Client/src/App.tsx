@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import {Container, Typography} from "@mui/material";
 
 export default function App() {
   const [status, setStatus] = useState('Loading...')
@@ -17,5 +18,10 @@ export default function App() {
     return () => controller.abort()
   }, [])
 
-  return <main><h1>Starter app</h1><p>{status}</p></main>
+    return (
+        <Container component="main" sx={{ py: 4 }}>
+            <Typography component="h1" variant="h4">Starter app</Typography>
+            <Typography>{status}</Typography>
+        </Container>
+    )
 }
