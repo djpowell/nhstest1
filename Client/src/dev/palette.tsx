@@ -5,6 +5,7 @@ import {
     Variant,
     Palette,
 } from "@react-buddy/ide-toolbox";
+import RequestsPage from "../pages/RequestsPage.tsx";
 
 export const PaletteTree = () => (
     <Palette>
@@ -12,6 +13,11 @@ export const PaletteTree = () => (
             <Component name="Loader">
                 <Variant>
                     <ExampleLoaderComponent/>
+                </Variant>
+            </Component>
+            <Component name="RequestsPage">
+                <Variant>
+                    <RequestsPage/>
                 </Variant>
             </Component>
         </Category>
