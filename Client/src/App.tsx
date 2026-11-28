@@ -1,27 +1,23 @@
-import { useEffect, useState } from 'react'
-import {Container, Typography} from "@mui/material";
+import { Route, Routes } from 'react-router'
+import AppLayout from './components/AppLayout'
+import LaunchPage from './pages/LaunchPage'
+import LoginPage from './pages/LoginPage'
+import RequestsPage from './pages/RequestsPage'
+import NewRequestPage from './pages/NewRequestPage'
+import RequestDetailsPage from './pages/RequestDetailsPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
-  const [status, setStatus] = useState('Loading...')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/status', { signal: controller.signal })
-        .then(response => {
-          if (!response.ok) throw new Error('API request failed')
-          return response.json() as Promise<{ message: string }>
-        })
-        .then(data => setStatus(data.message))
-        .catch(() => {
-          if (!controller.signal.aborted) setStatus('Unable to reach the API.')
-        })
-    return () => controller.abort()
-  }, [])
-
     return (
-        <Container component="main" sx={{ py: 4 }}>
-            <Typography component="h1" variant="h4">Starter app</Typography>
-            <Typography>{status}</Typography>
-        </Container>
+        <Routes>
+            <Route element={<AppLayout />}>
+                <Route index element={<LaunchPage />} />
+                <Route path="login" element={<LoginPage />} />
+                <Route path="requests" element={<RequestsPage />} />
+                <Route path="requests/new" element={<NewRequestPage />} />
+                <Route path="requests/:requestId" element={<RequestDetailsPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+            </Route>
+        </Routes>
     )
 }

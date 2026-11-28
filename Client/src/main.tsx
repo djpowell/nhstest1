@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {createTheme, CssBaseline, ThemeProvider} from '@mui/material'
 import './index.css'
 import App from './App.tsx'
+import {BrowserRouter} from 'react-router'
 import {DevSupport} from "@react-buddy/ide-toolbox";
 import {ComponentPreviews, useInitial} from "./dev";
 
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')!).render(
             <DevSupport ComponentPreviews={ComponentPreviews}
                         useInitialHook={useInitial}
             >
-                <App/>
+                <BrowserRouter>
+                    <App/>
+                </BrowserRouter>
             </DevSupport>
         </ThemeProvider>
     </StrictMode>,
