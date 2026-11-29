@@ -10,8 +10,13 @@
 
 # API routes
 
-| Method | Path                | Description                             |
-|--------|---------------------|-----------------------------------------|
-| `GET`  | `/api/auth/session` | Return current user information         |
-| `GET`  | `/api/requests`     | Return all requests visible to the user |
+| Method | Path                                 | Description                              |
+|--------|--------------------------------------|------------------------------------------|
+| `GET`  | `/api/auth/session`                  | Return current user information          |
+| `GET`  | `/api/requests`                      | Return all requests visible to the user  |
+| `GET`  | `/api/requests/<id>`                 | Return request details/confirmation form |
+| `GET`  | `/api/locations`                     | Return list of regions                   |
+| `GET`  | `/api/locations/<regionId>`          | Return list of sites                     |
+| `GET`  | `/api/locations/<regionId>/<siteId>` | Return list of buildings                 |
+|        |                                      |                                          |
 
