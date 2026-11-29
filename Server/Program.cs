@@ -31,7 +31,38 @@ app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 app.MapGet("/api/requests", (AppDbContext db) =>
 {
     // TODO select columns
-    return db.SpaceRequests.ToList();
+    // return db.SpaceRequests.ToList();
+    var ret = db.SpaceRequests.Select(
+            r => new
+            {
+                r.SpaceRequestId,
+                r.Building.BuildingId,
+                r.Building.BuildingName,
+                r.Building.SiteId,
+                r.Building.Site.SiteName,
+                r.Building.Site.Region.RegionId,
+                r.Building.Site.Region.RegionName,
+                r.Status.StatusId,
+                r.Status.StatusCaption,
+                r.BudgetHolderEmail,
+                r.BudgetHolderName,
+                r.CostCode,
+                r.CouchRequired,
+                r.RequestApprovedTime,
+                r.RequestCreatedTime,
+                r.RequestedStartTime,
+                r.RequestedEndTime,
+                r.RequesterUser.UserId,
+                r.RequesterUser.Name,
+                r.RequesterUser.Email,
+                r.RequesterUser.Role.RoleId,
+                r.RequesterUser.Role.RoleCaption,
+                r.AdditionalRequirements
+            }
+        );
+
+
+    return ret;
 });
 
 app.MapGet("/api/locations", (AppDbContext db) =>
