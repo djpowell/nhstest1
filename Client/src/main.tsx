@@ -6,11 +6,14 @@ import App from './App.tsx'
 import {BrowserRouter} from 'react-router'
 import {DevSupport} from "@react-buddy/ide-toolbox";
 import {ComponentPreviews, useInitial} from "./dev";
+import { LocalizationProvider } from "@mui/x-date-pickers"
+import {AdapterDayjs} from "@mui/x-date-pickers/AdapterDayjs";
 
 const theme = createTheme({palette: {mode: 'light'}})
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
         <ThemeProvider theme={theme}>
             <CssBaseline/>
             <DevSupport ComponentPreviews={ComponentPreviews}
@@ -21,5 +24,6 @@ createRoot(document.getElementById('root')!).render(
                 </BrowserRouter>
             </DevSupport>
         </ThemeProvider>
-    </StrictMode>,
+        </LocalizationProvider>
+        </StrictMode>,
 )
