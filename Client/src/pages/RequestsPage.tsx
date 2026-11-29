@@ -11,6 +11,31 @@ import {Button,
 import {fetchRequests} from '../api/requests'
 import type {SpaceRequest} from "../api/request.ts";
 
+function RequestTable({requests}: {requests: SpaceRequest[]}) {
+    return <TableContainer>
+        <Table>
+            <TableHead>
+                <TableRow>
+                    <TableCell>Requested From</TableCell>
+                    <TableCell>Requested To</TableCell>
+                    <TableCell></TableCell>
+                </TableRow>
+            </TableHead>
+            <TableBody>
+                {requests.map(request => (
+                    <TableRow key={request.spaceRequestId}>
+                        <TableCell>{request.costCode}</TableCell>
+                        <TableCell>{request.requesterUserId}</TableCell>
+                        <TableCell>
+                            <Button variant="contained">Edit</Button>
+                        </TableCell>
+                    </TableRow>))
+                }
+            </TableBody>
+        </Table>
+    </TableContainer>;
+}
+
 export default function RequestsPage() {
     const [requests, setRequests] = useState<SpaceRequest[]>([])
     const [loading, setLoading] = useState(true)
@@ -38,36 +63,12 @@ export default function RequestsPage() {
     return (
         <>
             <Typography component="h1" variant="h4">Requests</Typography>
-            {loading && <Typography>Loading...</Typography>}
-            {error && <Typography color="error">{error}</Typography>}
-            {!loading && !error && requests.map(request => (
-                <Typography key={request.spaceRequestId}>
-                    Request {request.spaceRequestId}: {request.costCode}
-                </Typography>
-            ))}
-
-            <TableContainer>
-                <Table>
-                    <TableHead>
-                        <TableRow>
-                            <TableCell>Requested From</TableCell>
-                            <TableCell>Requested To</TableCell>
-                            <TableCell></TableCell>
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        <TableRow>
-                            <TableCell>Cost Code</TableCell>
-                            <TableCell>Request ID</TableCell>
-                            <TableCell>
-                                <Button variant="contained">Edit</Button>
-                            </TableCell>
-                        </TableRow>
-                    </TableBody>
-                </Table>
-            </TableContainer>
-
-
+            {loading &&
+                <Typography>Loading...</Typography>}
+            {error &&
+                <Typography color="error">{error}</Typography>}
+            {!loading && !error &&
+                <RequestTable requests={requests} />}
         </>
     )
 }
