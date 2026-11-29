@@ -1,4 +1,4 @@
-﻿import {Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography} from '@mui/material'
+﻿import {Button, Table, TableBody, TableCell, TableContainer, TableRow, Typography} from '@mui/material'
 import {fetchRequest, type SpaceRequest} from "../api/request.ts";
 import {useEffect, useState} from "react";
 import {useParams} from "react-router";
@@ -92,7 +92,7 @@ export default function RequestDetailsPage() {
             })
 
         return () => controller.abort()
-    }, [])
+    }, [requestId])
 
     return (
         <>
@@ -103,7 +103,10 @@ export default function RequestDetailsPage() {
             {error &&
                 <Typography color="error">{error}</Typography>}
             {request &&
-                <RequestDetailsTable request={request} />
+                <>
+                    <RequestDetailsTable request={request} />
+                    <Button variant="contained">Approve</Button> {/*TODO*/}
+                </>
             }
             
         </>
