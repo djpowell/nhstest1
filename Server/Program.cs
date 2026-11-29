@@ -22,10 +22,35 @@ app.MapGet("/api/auth/session", (AppDbContext db) =>
     return new {userId = 1, userName = "Dave", role = "admin", email = "dave@example.com"};
 });
 
+app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
+{
+    // TODO select columns
+    return db.SpaceRequests.Find(requestId);
+});
+
 app.MapGet("/api/requests", (AppDbContext db) =>
 {
     // TODO select columns
     return db.SpaceRequests.ToList();
+});
+
+app.MapGet("/api/locations", (AppDbContext db) =>
+{
+    // TODO select columns
+    return db.Regions.ToList();
+});
+
+app.MapGet("/api/locations/{regionId:int}", (AppDbContext db, int regionId) =>
+{
+    // TODO select columns
+    return db.Sites.Where(r => r.RegionId == regionId).ToList();
+});
+
+// TODO could confirm that region and site are sensible
+app.MapGet($"/api/locations/{{regionId:int}}/{{siteId:int}}", (AppDbContext db, int regionId, int siteId) =>
+{
+    // TODO select columns
+    return db.Buildings.Where(r => r.SiteId == siteId).ToList();
 });
 
 // TODO implement auth
