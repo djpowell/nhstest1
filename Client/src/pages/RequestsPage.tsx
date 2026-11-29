@@ -8,7 +8,8 @@ import {Button,
     TableRow,
     Typography
 } from '@mui/material'
-import {fetchRequests, type SpaceRequest} from '../api/requests'
+import {fetchRequests} from '../api/requests'
+import type {SpaceRequest} from "../api/request.ts";
 
 export default function RequestsPage() {
     const [requests, setRequests] = useState<SpaceRequest[]>([])

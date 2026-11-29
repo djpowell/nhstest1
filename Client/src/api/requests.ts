@@ -1,19 +1,4 @@
-export interface SpaceRequest {
-    spaceRequestId: number
-    requesterUserId: number
-    costCode: string
-    budgetHolderName: string
-    budgetHolderEmail: string
-    buildingId: number
-    requestedStartTime: string
-    requestedEndTime: string
-    sinkRequired: boolean
-    couchRequired: boolean
-    statusId: number
-    requestCreatedTime: string
-    requestApprovedTime: string | null
-    additionalRequirements: string | null
-}
+import type {SpaceRequest} from "./request.ts";
 
 export async function fetchRequests(signal?: AbortSignal): Promise<SpaceRequest[]> {
     const response = await fetch('/api/requests', { signal })
