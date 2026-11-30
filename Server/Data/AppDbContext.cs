@@ -131,7 +131,9 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(10)
                 .IsUnicode(false);
             entity.Property(e => e.RequestApprovedTime).HasColumnType("datetime");
-            entity.Property(e => e.RequestCreatedTime).HasColumnType("datetime");
+            entity.Property(e => e.RequestCreatedTime)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
             entity.Property(e => e.RequestedEndTime).HasColumnType("datetime");
             entity.Property(e => e.RequestedStartTime).HasColumnType("datetime");
 
@@ -156,6 +158,8 @@ public partial class AppDbContext : DbContext
             entity.HasKey(e => e.UserId).HasName("Users_pk");
 
             entity.ToTable("Users", "ef");
+
+            entity.HasIndex(e => e.Email, "Users_Email_uindex").IsUnique();
 
             entity.Property(e => e.Email)
                 .HasMaxLength(100)
