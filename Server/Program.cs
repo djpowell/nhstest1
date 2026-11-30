@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Server.Data;
+using Server.DTOs;
+using Server.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,46 +24,93 @@ app.MapGet("/api/auth/session", (AppDbContext db) =>
     return new {userId = 1, userName = "Dave", role = "admin", email = "dave@example.com"};
 });
 
+// TODO don't allow create time to be set
+app.MapPost("/api/request/new", (AppDbContext db, NewSpaceRequestDto req) =>
+{
+    const int userId = 1; // TODO get from session
+    const int statusSubmitted = 1; // TODO get from db
+    db.SpaceRequests.Add(new SpaceRequest
+    {
+        RequesterUserId = userId,
+        CostCode = req.CostCode,
+        BudgetHolderName = req.BudgetHolderName,
+        BudgetHolderEmail = req.BudgetHolderEmail,
+        BuildingId = req.BuildingId,
+        RequestedStartTime = req.RequestedStartTime,
+        RequestedEndTime = req.RequestedEndTime,
+        SinkRequired = req.SinkRequired,
+        CouchRequired = req.CouchRequired,
+        StatusId = statusSubmitted,
+        AdditionalRequirements = req.AdditionalRequirements
+    });
+    db.SaveChanges();
+    return Results.Ok();
+});
+
 app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 {
-    // TODO select columns
-    return db.SpaceRequests.Find(requestId);
+    // TODO remove dupe select logic
+    return db.SpaceRequests.Where(r => r.SpaceRequestId == requestId)
+        .Select(r => new SpaceRequestDetailsDto
+        {
+            SpaceRequestId = r.SpaceRequestId, 
+            BuildingId = r.Building.BuildingId,
+            BuildingName = r.Building.BuildingName,
+            SiteId = r.Building.SiteId,
+            SiteName = r.Building.Site.SiteName,
+            RegionId = r.Building.Site.Region.RegionId,
+            RegionName = r.Building.Site.Region.RegionName,
+            StatusId = r.Status.StatusId,
+            StatusCaption = r.Status.StatusCaption,
+            BudgetHolderEmail = r.BudgetHolderEmail,
+            BudgetHolderName = r.BudgetHolderName,
+            CostCode = r.CostCode,
+            CouchRequired = r.CouchRequired,
+            SinkRequired = r.SinkRequired,
+            RequestApprovedTime = r.RequestApprovedTime,
+            RequestCreatedTime = r.RequestCreatedTime,
+            RequestedStartTime = r.RequestedStartTime,
+            RequestedEndTime = r.RequestedEndTime,
+            UserId = r.RequesterUser.UserId,
+            Name = r.RequesterUser.Name,
+            Email = r.RequesterUser.Email,
+            RoleId = r.RequesterUser.Role.RoleId,
+            RoleCaption = r.RequesterUser.Role.RoleCaption,
+            AdditionalRequirements = r.AdditionalRequirements
+        }).SingleOrDefault();
 });
 
 app.MapGet("/api/requests", (AppDbContext db) =>
 {
     // TODO select columns
     // return db.SpaceRequests.ToList();
-    var ret = db.SpaceRequests.Select(
-            r => new
-            {
-                r.SpaceRequestId,
-                r.Building.BuildingId,
-                r.Building.BuildingName,
-                r.Building.SiteId,
-                r.Building.Site.SiteName,
-                r.Building.Site.Region.RegionId,
-                r.Building.Site.Region.RegionName,
-                r.Status.StatusId,
-                r.Status.StatusCaption,
-                r.BudgetHolderEmail,
-                r.BudgetHolderName,
-                r.CostCode,
-                r.CouchRequired,
-                r.RequestApprovedTime,
-                r.RequestCreatedTime,
-                r.RequestedStartTime,
-                r.RequestedEndTime,
-                r.RequesterUser.UserId,
-                r.RequesterUser.Name,
-                r.RequesterUser.Email,
-                r.RequesterUser.Role.RoleId,
-                r.RequesterUser.Role.RoleCaption,
-                r.AdditionalRequirements
-            }
-        );
-
-
+    var ret = db.SpaceRequests.Select(r => new SpaceRequestDetailsDto()
+    {
+        SpaceRequestId = r.SpaceRequestId,
+        BuildingId = r.Building.BuildingId,
+        BuildingName = r.Building.BuildingName,
+        SiteId = r.Building.SiteId,
+        SiteName = r.Building.Site.SiteName,
+        RegionId = r.Building.Site.Region.RegionId,
+        RegionName = r.Building.Site.Region.RegionName,
+        StatusId = r.Status.StatusId,
+        StatusCaption = r.Status.StatusCaption,
+        BudgetHolderEmail = r.BudgetHolderEmail,
+        BudgetHolderName = r.BudgetHolderName,
+        CostCode = r.CostCode,
+        CouchRequired = r.CouchRequired,
+        SinkRequired = r.SinkRequired,
+        RequestApprovedTime = r.RequestApprovedTime,
+        RequestCreatedTime = r.RequestCreatedTime,
+        RequestedStartTime = r.RequestedStartTime,
+        RequestedEndTime = r.RequestedEndTime,
+        UserId = r.RequesterUser.UserId,
+        Name = r.RequesterUser.Name,
+        Email = r.RequesterUser.Email,
+        RoleId = r.RequesterUser.Role.RoleId,
+        RoleCaption = r.RequesterUser.Role.RoleCaption,
+        AdditionalRequirements = r.AdditionalRequirements
+    }).ToList();
     return ret;
 });
 
