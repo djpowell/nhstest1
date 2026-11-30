@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import AuthenticatedRoute from './components/AuthenticatedRoute'
 import AppLayout from './components/AppLayout'
 import LaunchPage from './pages/LaunchPage'
 import LoginPage from './pages/LoginPage'
@@ -14,7 +15,8 @@ export default function App() {
                 <Route index element={<LaunchPage />} />
                 <Route path="login" element={<LoginPage />} />
                 <Route path="requests" element={<RequestsPage />} />
-                <Route path="requests/new" element={<NewRequestPage />} />
+                {/* TODO apply AuthenticateRoute elsewhere, or move it up */}
+                <Route path="requests/new" element={<AuthenticatedRoute>{user => <NewRequestPage user={user} />}</AuthenticatedRoute>} />
                 <Route path="requests/:requestId" element={<RequestDetailsPage />} />
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
