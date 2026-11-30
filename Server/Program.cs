@@ -47,6 +47,17 @@ app.MapPost("/api/request/new", (AppDbContext db, NewSpaceRequestDto req) =>
     return Results.Ok();
 });
 
+app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
+{
+    // TODO decide on the url path
+    var request = db.SpaceRequests.Find(req.RequestId)
+        ?? throw new Exception("Request not found"); // TODO handle errors
+    // TODO validate the StatusId
+    request.StatusId = req.StatusId;
+    db.SaveChanges(); // TODO handle errors
+    return Results.Ok();
+});
+
 app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 {
     // TODO remove dupe select logic
