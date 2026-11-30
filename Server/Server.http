@@ -1,6 +1,49 @@
-@Server_HostAddress = http://localhost:5181
-
-GET {{Server_HostAddress}}/weatherforecast/
-Accept: application/json
+@Server_HostAddress = http://localhost:5090
 
 ###
+
+# Use a buildingId that exists in the local database.
+POST {{Server_HostAddress}}/api/request/new
+Content-Type: application/json
+Accept: application/json
+
+{
+  "costCode": "TEST-001",
+  "budgetHolderName": "Test Budget Holder",
+  "budgetHolderEmail": "test@example.com",
+  "buildingId": 1,
+  "requestedStartTime": "2026-12-01T09:00:00",
+  "requestedEndTime": "2026-12-01T17:00:00",
+  "sinkRequired": false,
+  "couchRequired": false,
+  "additionalRequirements": "API test request"
+}
+
+###
+
+POST {{Server_HostAddress}}/api/request/new
+Content-Type: application/json
+Accept: application/json
+
+{
+  "costCode": "TEST-002",
+  "budgetHolderName": "Test Budget Holder 2",
+  "budgetHolderEmail": "test2@example.com",
+  "buildingId": 2,
+  "requestedStartTime": "2026-12-02T09:00:00",
+  "requestedEndTime": "2026-12-02T17:00:00",
+  "sinkRequired": true,
+  "couchRequired": true,
+  "additionalRequirements": "API test request 2"
+}
+
+###
+
+POST {{Server_HostAddress}}/api/requests/1/approval
+Content-Type: application/json
+Accept: application/json
+
+{
+  "requestId": 1,
+  "statusId": 2
+}
