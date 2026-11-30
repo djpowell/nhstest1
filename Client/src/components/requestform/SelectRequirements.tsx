@@ -1,18 +1,33 @@
 ﻿import {Checkbox, FormControlLabel, Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
 
-export default function SelectRequirements() {
+export interface Requirements {
+    couchRequired: boolean
+    sinkRequired: boolean
+    additionalRequirements: string | null
+}
+
+interface SelectRequirementsProps {
+    value: Requirements
+    onChange: (value: Requirements) => void
+}
+
+export default function SelectRequirements({value, onChange}: SelectRequirementsProps) {
     return <Table>
         <TableBody>
             <TableRow>
                 <TableCell component="th">Sink Required</TableCell>
                 <TableCell component="td">
-                    <FormControlLabel control={<Checkbox defaultChecked/>} label="Sink Required"/>
+                    <FormControlLabel control={<Checkbox defaultChecked 
+                                                         checked={value.sinkRequired}
+                                                         onChange={e => onChange({...value, sinkRequired: e.target.checked})}/>} label="Sink Required"/>
                 </TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Clinical Couch Required</TableCell>
                 <TableCell component="td">
-                    <FormControlLabel control={<Checkbox defaultChecked/>} label="Clinical Couch Required"/>
+                    <FormControlLabel control={<Checkbox defaultChecked
+                                                         checked={value.couchRequired}
+                                                         onChange={e => onChange({...value, couchRequired: e.target.checked})}/>} label="Clinical Couch Required"/>
                 </TableCell>
             </TableRow>
             <TableRow>
@@ -21,6 +36,8 @@ export default function SelectRequirements() {
                     <TextField
                         label="Additional Requirements"
                         multiline
+                        value={value.additionalRequirements}
+                        onChange={e => onChange({...value, additionalRequirements: e.target.value})}
                         minRows={3}
                         maxRows={8}
                     />

@@ -1,24 +1,42 @@
 ﻿import {Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
 
-export default function SelectAdmin() {
+export interface AdminDetails {
+    costCode: string
+    budgetHolderName: string
+    budgetHolderEmail: string
+}
+
+interface SelectAdminProps {
+    value: AdminDetails
+    onChange: (value: AdminDetails) => void
+}
+
+export default function SelectAdmin({value, onChange}: SelectAdminProps) {
     return <Table>
         <TableBody>
             <TableRow>
                 <TableCell component="th">Cost Code</TableCell>
                 <TableCell component="td">
-                    <TextField label="Cost Code"/>
+                    <TextField label="Cost Code" 
+                               value={value.costCode}
+                               onChange={event => onChange({...value, costCode: event.target.value})}/>
                 </TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Budget Holder Name</TableCell>
                 <TableCell component="td">
-                    <TextField label="Budget Holder Name"/>
+                    <TextField label="Budget Holder Name" 
+                               value={value.budgetHolderName}
+                               onChange={event => onChange({...value, budgetHolderName: event.target.value})}/>
                 </TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Budget Holder Email</TableCell>
                 <TableCell component="td">
-                    <TextField label="Budget Holder Email"/>
+                    <TextField label="Budget Holder Email" 
+                               type="email" 
+                               value={value.budgetHolderEmail}
+                               onChange={event => onChange({...value, budgetHolderEmail: event.target.value})}/>
                 </TableCell>
             </TableRow>
         </TableBody>

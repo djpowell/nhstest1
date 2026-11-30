@@ -9,9 +9,11 @@ import {Button,
     Typography
 } from '@mui/material'
 import {fetchRequests} from '../api/requests'
-import type {SpaceRequest} from "../api/request.ts";
+import type {SpaceRequestDetails} from "../api/request.ts";
 
-function RequestTable({requests}: {requests: SpaceRequest[]}) {
+// TODO have a separate type for the minimal details shown on the requests list
+
+function RequestTable({requests}: {requests: SpaceRequestDetails[]}) {
     return <TableContainer>
         <Table>
             <TableHead>
@@ -25,7 +27,7 @@ function RequestTable({requests}: {requests: SpaceRequest[]}) {
                 {requests.map(request => (
                     <TableRow key={request.spaceRequestId}>
                         <TableCell>{request.costCode}</TableCell>
-                        <TableCell>{request.requesterUserId}</TableCell>
+                        <TableCell>{request.userId}</TableCell>
                         <TableCell>
                             <Button variant="contained">Edit</Button>
                         </TableCell>
@@ -37,7 +39,7 @@ function RequestTable({requests}: {requests: SpaceRequest[]}) {
 }
 
 export default function RequestsPage() {
-    const [requests, setRequests] = useState<SpaceRequest[]>([])
+    const [requests, setRequests] = useState<SpaceRequestDetails[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 

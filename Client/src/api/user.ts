@@ -5,8 +5,10 @@ export interface User {
   email: string;
 }
 
-export async function fetchUser(signal?: AbortSignal): Promise<User> {
+export async function fetchUser(signal?: AbortSignal): Promise<User | null> {
     const response = await fetch('/api/auth/session', { signal })
+
+    if (response.status === 401) return null
 
     if (!response.ok) {
         throw new Error(`Failed to fetch user: ${response.status} ${response.statusText}`)

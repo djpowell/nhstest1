@@ -1,18 +1,16 @@
 ﻿import {
-    Button, FormControlLabel, Radio, Step, StepLabel, Stepper, Typography
+    Button, Step, StepLabel, Stepper, Typography
 } from '@mui/material'
 
-import {useEffect, useState} from "react";
-import {fetchRegions, type Region} from "../api/regions.ts";
-import {fetchSites, type Site} from "../api/sites.ts";
-import {fetchBuildings, type Building} from "../api/buildings.ts";
-import {fetchUser, type User} from "../api/user.ts";
-import dayjs, {Dayjs} from 'dayjs';
-import SelectDates from "../components/requestform/SelectDates.tsx";
-import SelectLocation from "../components/requestform/SelectLocation.tsx";
-import SelectRequirements from "../components/requestform/SelectRequirements.tsx";
-import SelectAdmin from "../components/requestform/SelectAdmin.tsx";
+import {useState} from "react";
+import {type User} from "../api/user.ts";
+import dayjs from 'dayjs';
+import SelectDates, {type RequestDates} from "../components/requestform/SelectDates.tsx";
+import SelectLocation, {type Location} from "../components/requestform/SelectLocation.tsx";
+import SelectRequirements, {type Requirements} from "../components/requestform/SelectRequirements.tsx";
+import SelectAdmin, {type AdminDetails} from "../components/requestform/SelectAdmin.tsx";
 import ConfirmRequest from "../components/requestform/ConfirmRequest.tsx";
+import {type NewSpaceRequest, submitNewRequest} from "../api/request.ts";
 
 const steps = [
     "Select Dates",
@@ -22,15 +20,59 @@ const steps = [
     "Confirmation"
 ];
 
+// TODO pass this in
+const agreementText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
+
 /* TODO add a cancel button to the stepper? */
 
-export default function NewRequestPage() {
+export default function NewRequestPage({user}: {user: User}) {
     const [activeStep, setActiveStep] = useState(0);
 
+    const [requestDates, setRequestDates] = useState<RequestDates>({
+        startDate: null,
+        endDate: null
+    })
+
+    const [requirements, setRequirements] = useState<Requirements>({
+        couchRequired: false,
+        sinkRequired: false,
+        additionalRequirements: ""
+    });
+
+    const [adminDetails, setAdminDetails] = useState<AdminDetails>({
+        costCode: "",
+        budgetHolderName: "",
+        budgetHolderEmail: ""
+    });
+
+    const [location, setLocation] = useState<Location>({
+        regionId: null,
+        regionName: null,
+        siteId: null,
+        siteName: null,
+        buildingId: null,
+        buildingName: null
+    });
+
+    // TODO store confirmation checkbox state too
+    
+    const toNewSpaceRequest = () : NewSpaceRequest => {
+        const ret : NewSpaceRequest = {
+            additionalRequirements: requirements.additionalRequirements,
+            budgetHolderEmail: adminDetails.budgetHolderEmail,
+            budgetHolderName: adminDetails.budgetHolderName,
+            buildingId: location.buildingId || 0, // TODO validate
+            costCode: adminDetails.costCode,
+            couchRequired: requirements.couchRequired,
+            requestedEndTime: dayjs(requestDates.endDate).format(), // TODO is there a way to automatically handle dates from json
+            requestedStartTime: dayjs(requestDates.startDate).format(),
+            sinkRequired: requirements.sinkRequired,
+        }
+        return ret;
+    }
+    
     const handleNext = () => {
         if (activeStep === steps.length - 1) {
-            // TODO
-            window.alert('finished');
             handleFinish()
         } else {
             setActiveStep((prevActiveStep) => prevActiveStep + 1);
@@ -39,142 +81,23 @@ export default function NewRequestPage() {
 
     const handleFinish = () => {
         // TODO 
+        const req = toNewSpaceRequest();
+        console.log(req);
+        window.alert('submitting');
+        submitNewRequest(req).then(r => { // TODO pass signal?
+            window.alert('submitted');
+        }) ;
     };
 
     const handleBack = () => {
         setActiveStep((prevActiveStep) => prevActiveStep - 1);
     };
 
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-    const [sitesLoading, setSitesLoading] = useState(false)
-    const [sitesError, setSitesError] = useState<string | null>(null)
-    const [buildingsLoading, setBuildingsLoading] = useState(false)
-    const [buildingsError, setBuildingsError] = useState<string | null>(null)
-    const [user, setUser] = useState<User>()
-    const [regions, setRegions] = useState<Region[]>([])
-    const [sites, setSites] = useState<Site[]>([])
-    const [buildings, setBuildings] = useState<Building[]>([])
-
-    // TODO is <number | null> wrong here
-    const [region, setRegion] = useState<number | null>(null)
-    const [site, setSite] = useState<number | null>(null)
-    const [building, setBuilding] = useState<number | null>(null)
-    
-    const [startDate, setStartDate] = useState<Dayjs | null>(null)
-    const [endDate, setEndDate] = useState<Dayjs | null>(null)
-
-    useEffect(() => {
-        const controller = new AbortController()
-
-        fetchUser(controller.signal)
-            .then(data => {
-                if (!controller.signal.aborted) setUser(data)
-            })
-            .catch(err => {
-                if (!controller.signal.aborted) {
-                    setError(err instanceof Error ? err.message : 'Failed to load user')
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setLoading(false)
-            })
-
-        return () => controller.abort()
-    }, [])
-    
-    useEffect(() => {
-        const controller = new AbortController()
-
-        fetchRegions(controller.signal)
-            .then(data => {
-                if (!controller.signal.aborted) setRegions(data)
-            })
-            .catch(err => {
-                if (!controller.signal.aborted) {
-                    setError(err instanceof Error ? err.message : 'Failed to load regions')
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setLoading(false)
-            })
-
-        return () => controller.abort()
-    }, [])
-
-    useEffect(() => {
-        if (region === null) return
-
-        const controller = new AbortController()
-
-        fetchSites(region, controller.signal)
-            .then(data => {
-                if (!controller.signal.aborted) setSites(data)
-            })
-            .catch(err => {
-                if (!controller.signal.aborted) {
-                    setSites([])
-                    setSitesError(err instanceof Error ? err.message : 'Failed to load sites')
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setSitesLoading(false)
-            })
-
-        return () => controller.abort()
-    }, [region])
-
-    useEffect(() => {
-        if (region === null || site === null) return
-
-        const controller = new AbortController()
-
-        fetchBuildings(region, site, controller.signal)
-            .then(data => {
-                if (!controller.signal.aborted) setBuildings(data)
-            })
-            .catch(err => {
-                if (!controller.signal.aborted) {
-                    setBuildings([])
-                    setBuildingsError(err instanceof Error ? err.message : 'Failed to load buildings')
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) setBuildingsLoading(false)
-            })
-
-        return () => controller.abort()
-    }, [region, site])
-
-    const selectRegion = (regionId: number | null) => {
-        if (regionId === region) return
-
-        setRegion(regionId)
-        setSite(null)
-        setBuilding(null)
-        setSitesLoading(regionId !== null)
-        setBuildingsLoading(false)
-        setSites([])
-        setBuildings([])
-        setSitesError(null)
-        setBuildingsError(null)
-    }
-
-    const selectSite = (siteId: number | null) => {
-        if (siteId === site) return
-
-        setSite(siteId)
-        setBuilding(null)
-        setBuildingsLoading(siteId !== null && region !== null)
-        setBuildings([])
-        setBuildingsError(null)
-    }
-
     return (
         <>
             <Typography component="h1" variant="h4">New Request</Typography>
             <Typography>TODO</Typography>
-            
+
             <Stepper activeStep={activeStep}>
                 {steps.map((label) => (
                     <Step key={label}>
@@ -183,61 +106,45 @@ export default function NewRequestPage() {
                 ))}
             </Stepper>
 
-            {/* (Show User Info and) Select dates */}
+            {/* (Show User Info and) Select value */}
 
-            {activeStep === 0 && user &&
-                /* TODO should I just pass a hook in or something */
-                /* TODO check loaded instead of user */
+            {activeStep === 0 &&
                 <SelectDates user={user}
-                             endDate={endDate}
-                             startDate={startDate}
-                             onStartDateChanged={(newValue) => setStartDate(newValue)} 
-                             onEndDateChanged={(newValue) => setEndDate(newValue)}/>
+                             value={requestDates}
+                             onChange={(v) => setRequestDates(v)}/>
             }
 
-{/* Location */}
+            {/* Location */}
             {activeStep == 1 &&
-
-                <SelectLocation loading={loading} error={error} region={region}
-                                onChange={(_event, value) => selectRegion(value ? Number(value) : null)}
-                                regions={regions} callbackfn={regionOption => (
-                    <FormControlLabel key={regionOption.regionId} value={regionOption.regionId.toString()}
-                                      control={<Radio disabled={loading || !!error}/>}
-                                      label={regionOption.regionName}/>
-                )}/>
-
+                <SelectLocation value={location} onChange={setLocation}/>
             }
 
-            
+
             {/* Requirements */}
             {activeStep === 2 &&
-            <SelectRequirements/>
+                <SelectRequirements value={requirements} onChange={setRequirements}/>
             }
 
             {/* Admin fields */}
             {activeStep === 3 &&
-            <SelectAdmin/>
+                <SelectAdmin value={adminDetails} onChange={setAdminDetails}/>
             }
-
-            {/* TODO add confirmation with agreement */}
-            {/* TODO add notification that submission succeeded */}
-
-
-            {/* Confirmation */}
 
             {activeStep === 4 &&
-                <ConfirmRequest/>
+                <ConfirmRequest agreementText={agreementText} />
             }
 
+            {/* TODO add notification that submission succeeded */}
 
             {/* Stepper navigation */}
+            
             <Button disabled={activeStep === 0} onClick={handleBack}>
                 Back
             </Button>
             <Button
                 variant="contained"
                 onClick={handleNext}
-                sx={{ ml: 1 }}
+                sx={{ml: 1}} // TODO what is ml?
             >
                 {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
             </Button>

@@ -1,21 +1,20 @@
 ﻿import {Button, Table, TableBody, TableCell, TableContainer, TableRow, Typography} from '@mui/material'
-import {fetchRequest, type SpaceRequest} from "../api/request.ts";
+import {fetchRequest, type SpaceRequestDetails} from "../api/request.ts";
 import {useEffect, useState} from "react";
 import {useParams} from "react-router";
 
 
-function RequestDetailsTable({request}: {request : SpaceRequest}) {
+export function RequestDetailsTable({request}: {request : SpaceRequestDetails}) {
     return <TableContainer sx={{ width: 'fit-content', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ width: 'max-content' }}>
             <TableBody>
-                {/* TODO decide on which fields to display, maybe use type which includes captions */}
                 <TableRow>
                     <TableCell component="th" scope="row">Request Id</TableCell> 
                     <TableCell component="th" scope="row">{request.spaceRequestId}</TableCell>
                 </TableRow>
                 <TableRow>
-                    <TableCell component="th" scope="row">Requester User Id</TableCell> 
-                    <TableCell component="th" scope="row">{request.requesterUserId}</TableCell>
+                    <TableCell component="th" scope="row">Requested by</TableCell> 
+                    <TableCell component="th" scope="row">{request.name}</TableCell>
                 </TableRow>
                 <TableRow>
                     <TableCell component="th" scope="row">Budget Holder Name</TableCell> 
@@ -38,16 +37,17 @@ function RequestDetailsTable({request}: {request : SpaceRequest}) {
                     <TableCell component="th" scope="row">{request.requestedEndTime}</TableCell>
                 </TableRow>
                 <TableRow>
-                    <TableCell component="th" scope="row">Sink Required</TableCell> 
-                    <TableCell component="th" scope="row">{request.sinkRequired}</TableCell>
+                    {/* TODO rendering of booleans */}
+                    <TableCell component="th" scope="row">Sink Required</TableCell>
+                    <TableCell component="th" scope="row">{request.sinkRequired ? 'Yes' : 'No'}</TableCell>
                 </TableRow>
                 <TableRow>
                     <TableCell component="th" scope="row">Couch Required</TableCell> 
-                    <TableCell component="th" scope="row">{request.couchRequired}</TableCell>
+                    <TableCell component="th" scope="row">{request.couchRequired ? 'Yes' : 'No'}</TableCell>
                 </TableRow>
                 <TableRow>
-                    <TableCell component="th" scope="row">Status Id</TableCell> 
-                    <TableCell component="th" scope="row">{request.statusId}</TableCell>
+                    <TableCell component="th" scope="row">Status</TableCell> 
+                    <TableCell component="th" scope="row">{request.statusCaption}</TableCell>
                 </TableRow>
                 <TableRow>
                     <TableCell component="th" scope="row">Request Created Time</TableCell> 
@@ -68,7 +68,7 @@ function RequestDetailsTable({request}: {request : SpaceRequest}) {
 
 
 export default function RequestDetailsPage() {
-    const [request, setRequest] = useState<SpaceRequest>()
+    const [request, setRequest] = useState<SpaceRequestDetails>()
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     const { requestId } = useParams();

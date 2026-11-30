@@ -1,35 +1,37 @@
 import type {Dayjs} from "dayjs";
-import {useState} from "react";
 import {Table, TableBody, TableCell, TableRow} from "@mui/material";
 import {DatePicker} from "@mui/x-date-pickers";
 import type {User} from "../../api/user.ts";
 
-interface SelectDatesParams {
-    user: User;
-    startDate: Dayjs | null;
-    endDate: Dayjs | null;
-    onStartDateChanged: (newValue: Dayjs | null) => void;
-    onEndDateChanged: (newValue: Dayjs | null) => void;
+export interface RequestDates {
+    startDate: Dayjs | null
+    endDate: Dayjs | null
 }
 
-export default function SelectDates(props: SelectDatesParams) {
+interface SelectDatesProps {
+    user: User
+    value: RequestDates
+    onChange: (value: RequestDates) => void
+}
+
+export default function SelectDates({user, value, onChange}: SelectDatesProps) {
     return <Table>
         <TableBody>
             <TableRow>
                 <TableCell component="th">User Id</TableCell>
-                <TableCell component="td">{props.user.userId}</TableCell>
+                <TableCell component="td">{user.userId}</TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Name</TableCell>
-                <TableCell component="td">{props.user.userName}</TableCell>
+                <TableCell component="td">{user.userName}</TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Email</TableCell>
-                <TableCell component="td">{props.user.email}</TableCell>
+                <TableCell component="td">{user.email}</TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Role</TableCell>
-                <TableCell component="td">{props.user.role}</TableCell>
+                <TableCell component="td">{user.role}</TableCell>
             </TableRow>
 
             <TableRow>
@@ -37,9 +39,9 @@ export default function SelectDates(props: SelectDatesParams) {
                 <TableCell component="td">
                     <DatePicker
                         label="Start Date"
-                        value={props.startDate}
-                        maxDate={props.endDate?.isValid() ? props.endDate : undefined}
-                        onChange={props.onStartDateChanged}
+                        value={value.startDate}
+                        maxDate={value.endDate?.isValid() ? value.endDate : undefined}
+                        onChange={v => onChange({...value, startDate: v})}
                     />
                 </TableCell>
             </TableRow>
@@ -48,9 +50,9 @@ export default function SelectDates(props: SelectDatesParams) {
                 <TableCell component="td">
                     <DatePicker
                         label="End Date"
-                        value={props.endDate}
-                        minDate={props.startDate?.isValid() ? props.startDate : undefined}
-                        onChange={props.onEndDateChanged}
+                        value={value.endDate}
+                        minDate={value.startDate?.isValid() ? value.startDate : undefined}
+                        onChange={v => onChange({...value, endDate: v})}
                     />
                 </TableCell>
             </TableRow>

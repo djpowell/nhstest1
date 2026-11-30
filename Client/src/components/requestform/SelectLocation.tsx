@@ -1,43 +1,209 @@
-﻿import type {Region} from "../../api/regions.ts";
-import React from "react";
-import {RadioGroup, Typography} from "@mui/material";
+import {Alert, Autocomplete, TextField, Typography} from "@mui/material";
+import {useEffect, useState} from "react";
+import {fetchBuildings, type Building} from "../../api/buildings.ts";
+import {fetchRegions, type Region} from "../../api/regions.ts";
+import {fetchSites, type Site} from "../../api/sites.ts";
 
-export default function SelectLocation(props: {
-    loading: boolean,
-    error: string | null,
-    region: {
-        toString: ((radix?: number) => string) | undefined;
-        toFixed: ((fractionDigits?: number) => string) | undefined;
-        toExponential: ((fractionDigits?: number) => string) | undefined;
-        toPrecision: ((precision?: number) => string) | undefined;
-        valueOf: (() => number) | undefined;
-        toLocaleString: {
-            (locales?: (string | string[]), options?: Intl.NumberFormatOptions): string;
-            (locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions): string
-        } | undefined
-    },
-    onChange: (_event, value) => void,
-    regions: Region[],
-    callbackfn: (regionOption) => React.JSX.Element
-}) {
-    return <>
-        {props.loading &&
-            <Typography>Loading regions...</Typography>}
-        {props.error &&
-            <Typography color="error">{props.error}</Typography>}
-        <Typography component="h2" variant="h4">Select region:</Typography>
+export interface Location {
+    regionId: number | null;
+    regionName: string | null;
+    siteId: number | null;
+    siteName: string | null;
+    buildingId: number | null;
+    buildingName: string | null;
+}
 
-        {!props.loading && !props.error &&
-            <RadioGroup
-                name="radio-buttons-group"
-                value={props.region?.toString() ?? ''}
-                onChange={props.onChange}
-            >
-                {props.regions.map(props.callbackfn)}
+interface SelectLocationProps {
+    value: Location;
+    onChange: (value: Location) => void;
+}
 
-            </RadioGroup>
+export default function SelectLocation({value, onChange}: SelectLocationProps) {
+    const [regions, setRegions] = useState<Region[]>([]);
+    const [regionsLoading, setRegionsLoading] = useState(true);
+    const [regionsError, setRegionsError] = useState<string | null>(null);
+    const [sitesResult, setSitesResult] = useState<{
+        regionId: number;
+        options: Site[];
+        error: string | null;
+    } | null>(null);
+    const [buildingsResult, setBuildingsResult] = useState<{
+        regionId: number;
+        siteId: number;
+        options: Building[];
+        error: string | null;
+    } | null>(null);
 
+    useEffect(() => {
+        const controller = new AbortController();
+
+        fetchRegions(controller.signal)
+            .then(data => {
+                if (!controller.signal.aborted) setRegions(data);
+            })
+            .catch(err => {
+                if (!controller.signal.aborted) {
+                    setRegionsError(err instanceof Error ? err.message : "Failed to load regions");
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setRegionsLoading(false);
+            });
+
+        return () => controller.abort();
+    }, []);
+
+    useEffect(() => {
+        if (value.regionId === null) {
+            return;
         }
 
-    </>
+        const controller = new AbortController();
+        const regionId = value.regionId;
+
+        fetchSites(regionId, controller.signal)
+            .then(data => {
+                if (!controller.signal.aborted) {
+                    setSitesResult({regionId, options: data, error: null});
+                }
+            })
+            .catch(err => {
+                if (!controller.signal.aborted) {
+                    setSitesResult({
+                        regionId,
+                        options: [],
+                        error: err instanceof Error ? err.message : "Failed to load sites"
+                    });
+                }
+            });
+
+        return () => controller.abort();
+    }, [value.regionId]);
+
+    useEffect(() => {
+        if (value.regionId === null || value.siteId === null) {
+            return;
+        }
+
+        const controller = new AbortController();
+        const regionId = value.regionId;
+        const siteId = value.siteId;
+
+        fetchBuildings(regionId, siteId, controller.signal)
+            .then(data => {
+                if (!controller.signal.aborted) {
+                    setBuildingsResult({regionId, siteId, options: data, error: null});
+                }
+            })
+            .catch(err => {
+                if (!controller.signal.aborted) {
+                    setBuildingsResult({
+                        regionId,
+                        siteId,
+                        options: [],
+                        error: err instanceof Error ? err.message : "Failed to load buildings"
+                    });
+                }
+            });
+
+        return () => controller.abort();
+    }, [value.regionId, value.siteId]);
+
+    const sitesLoading = value.regionId !== null && sitesResult?.regionId !== value.regionId;
+    const sitesError = value.regionId !== null && sitesResult?.regionId === value.regionId
+        ? sitesResult.error
+        : null;
+    const availableSites = value.regionId !== null && sitesResult?.regionId === value.regionId
+        ? sitesResult.options
+        : [];
+    const buildingsLoading = value.regionId !== null && value.siteId !== null &&
+        (buildingsResult?.regionId !== value.regionId || buildingsResult.siteId !== value.siteId);
+    const buildingsError = value.regionId !== null && value.siteId !== null &&
+        buildingsResult?.regionId === value.regionId && buildingsResult.siteId === value.siteId
+        ? buildingsResult.error
+        : null;
+    const availableBuildings = value.regionId !== null && value.siteId !== null &&
+        buildingsResult?.regionId === value.regionId && buildingsResult.siteId === value.siteId
+        ? buildingsResult.options
+        : [];
+
+    return <>
+        <Typography component="h2" variant="h4">Select location:</Typography>
+        {regionsError && <Alert severity="error">{regionsError}</Alert>}
+        <Autocomplete
+            options={regions}
+            value={value.regionId === null ? null : {regionId: value.regionId, regionName: value.regionName ?? ""}}
+            onChange={(event, selectedRegion) => {
+                void event;
+                const regionChanged = selectedRegion === null || selectedRegion.regionId !== value.regionId;
+                onChange({
+                    ...value,
+                    regionId: selectedRegion?.regionId ?? null,
+                    regionName: selectedRegion?.regionName ?? null,
+                    siteId: regionChanged ? null : value.siteId,
+                    siteName: regionChanged ? null : value.siteName,
+                    buildingId: regionChanged ? null : value.buildingId,
+                    buildingName: regionChanged ? null : value.buildingName
+                });
+            }}
+            loading={regionsLoading}
+            loadingText="Loading regions..."
+            noOptionsText={regionsError ? "Unable to load regions" : "No regions available"}
+            getOptionLabel={region => region.regionName}
+            getOptionKey={region => region.regionId}
+            isOptionEqualToValue={(option, selectedRegion) => option.regionId === selectedRegion.regionId}
+            renderInput={params => <TextField {...params} label="Region" />}
+        />
+        {value.regionId !== null && sitesError && <Alert severity="error">{sitesError}</Alert>}
+        <Autocomplete
+            options={availableSites}
+            value={value.siteId === null ? null : {siteId: value.siteId, siteName: value.siteName ?? ""}}
+            onChange={(event, selectedSite) => {
+                void event;
+                const siteChanged = selectedSite === null || selectedSite.siteId !== value.siteId;
+                onChange({
+                    ...value,
+                    siteId: selectedSite?.siteId ?? null,
+                    siteName: selectedSite?.siteName ?? null,
+                    buildingId: siteChanged ? null : value.buildingId,
+                    buildingName: siteChanged ? null : value.buildingName
+                });
+            }}
+            disabled={value.regionId === null || sitesLoading}
+            loading={value.regionId !== null && sitesLoading}
+            loadingText="Loading sites..."
+            noOptionsText={value.regionId === null ? "Select a region first" :
+                sitesError ? "Unable to load sites" : "No sites available"}
+            getOptionLabel={site => site.siteName}
+            getOptionKey={site => site.siteId}
+            isOptionEqualToValue={(option, selectedSite) => option.siteId === selectedSite.siteId}
+            renderInput={params => <TextField {...params} label="Site" />}
+        />
+        {value.regionId !== null && value.siteId !== null && buildingsError &&
+            <Alert severity="error">{buildingsError}</Alert>}
+        <Autocomplete
+            options={availableBuildings}
+            value={value.buildingId === null ? null : {
+                buildingId: value.buildingId,
+                buildingName: value.buildingName ?? ""
+            }}
+            onChange={(event, selectedBuilding) => {
+                void event;
+                onChange({
+                    ...value,
+                    buildingId: selectedBuilding?.buildingId ?? null,
+                    buildingName: selectedBuilding?.buildingName ?? null
+                });
+            }}
+            disabled={value.regionId === null || value.siteId === null || buildingsLoading}
+            loading={value.regionId !== null && value.siteId !== null && buildingsLoading}
+            loadingText="Loading buildings..."
+            noOptionsText={value.siteId === null ? "Select a site first" :
+                buildingsError ? "Unable to load buildings" : "No buildings available"}
+            getOptionLabel={building => building.buildingName}
+            getOptionKey={building => building.buildingId}
+            isOptionEqualToValue={(option, selectedBuilding) => option.buildingId === selectedBuilding.buildingId}
+            renderInput={params => <TextField {...params} label="Building" />}
+        />
+    </>;
 }
