@@ -10,6 +10,7 @@ import SelectLocation from "../components/requestform/SelectLocation.tsx";
 import SelectRequirements from "../components/requestform/SelectRequirements.tsx";
 import SelectAdmin from "../components/requestform/SelectAdmin.tsx";
 import ConfirmRequest from "../components/requestform/ConfirmRequest.tsx";
+import BottomActionBar from '../components/BottomActionBar.tsx'
 import {submitNewRequest} from "../api/request.ts";
 import {isValidEmailAddress, toNewSpaceRequest, type StructuredRequestDraft} from "../models/spaceRequest.ts";
 import type {AdminDetails, Location, RequestDates, Requirements} from "../models/spaceRequest.ts";
@@ -169,24 +170,23 @@ export default function NewRequestPage({user}: {user: User}) {
             {submissionError && <Alert severity="error">{submissionError}</Alert>}
             {submissionComplete && <Alert severity="success">Request submitted.</Alert>}
 
-            {/* Stepper navigation */}
-            
-            <Button disabled={isSubmitting} onClick={handleCancel}>
-                {submissionComplete ? 'Requests' : 'Cancel'}
-            </Button>
-            <Button disabled={activeStep === 0} onClick={handleBack}>
-                Back
-            </Button>
-            <Button
-                variant="contained"
-                onClick={handleNext}
-                disabled={isSubmitting || submissionComplete ||
-                    (activeStep === steps.length - 1 ? !agreementAccepted || !isRequestDraftValid :
-                        !isCurrentStepValid)}
-                sx={{ml: 1}} // left margin
-            >
-                {isSubmitting ? 'Submitting…' : activeStep === steps.length - 1 ? 'Finish' : 'Next'}
-            </Button>
+            <BottomActionBar>
+                <Button disabled={isSubmitting} onClick={handleCancel}>
+                    {submissionComplete ? 'Requests' : 'Cancel'}
+                </Button>
+                <Button disabled={activeStep === 0} onClick={handleBack}>
+                    Back
+                </Button>
+                <Button
+                    variant="contained"
+                    onClick={handleNext}
+                    disabled={isSubmitting || submissionComplete ||
+                        (activeStep === steps.length - 1 ? !agreementAccepted || !isRequestDraftValid :
+                            !isCurrentStepValid)}
+                >
+                    {isSubmitting ? 'Submitting…' : activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+                </Button>
+            </BottomActionBar>
         </>
     )
 }
