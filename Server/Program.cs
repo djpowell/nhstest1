@@ -1,9 +1,13 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Server.Data;
 using Server.DTOs;
 using Server.Models;
 
+const string sessionScheme = "UsersTableSession";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -17,6 +21,8 @@ builder.Services.AddIdentityCore<IdentityUser<int>>()
     .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<IdentityDbContext>();
 
+builder.Services.AddAuthentication(sessionScheme).AddCookie(sessionScheme);
+
 var app = builder.Build();
 
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch =>
@@ -27,10 +33,46 @@ app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch 
 
 app.MapGet("/api/status", () => Results.Ok(new { message = "API is running" }));
 
-app.MapGet("/api/auth/session", (AppDbContext db) =>
+app.UseAuthentication();
+
+app.MapPost("/api/auth/login", async (AppDbContext db, HttpContext context, LoginRequestDto login) =>
 {
-    // TODO fake implementation
-    return new {userId = 1, userName = "Dave", role = "admin", email = "dave@example.com"};
+    var user = await db.Users.Include(user => user.Role).SingleOrDefaultAsync(user => user.Email == login.Email);
+    if (user is null || user.Password != login.Password)
+    {
+        return Results.Unauthorized();
+    }
+
+    var claims = new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+        new Claim(ClaimTypes.Name, user.Name),
+        new Claim(ClaimTypes.Role, user.Role.RoleCaption),
+        new Claim(ClaimTypes.Email, user.Email)
+    };
+    var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, sessionScheme));
+    await context.SignInAsync(sessionScheme, principal);
+    return Results.Ok(new AuthSessionDto(user.UserId, user.Name, user.Role.RoleCaption, user.Email));
+});
+
+app.MapGet("/api/auth/session", (HttpContext context) =>
+{
+    if (context.User.Identity?.IsAuthenticated != true)
+    {
+        return Results.Unauthorized();
+    }
+
+    return Results.Ok(new AuthSessionDto(
+        int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!),
+        context.User.FindFirstValue(ClaimTypes.Name)!,
+        context.User.FindFirstValue(ClaimTypes.Role)!,
+        context.User.FindFirstValue(ClaimTypes.Email)!));
+});
+
+app.MapPost("/api/auth/logout", async (HttpContext context) =>
+{
+    await context.SignOutAsync(sessionScheme);
+    return Results.NoContent();
 });
 
 // TODO don't allow create time to be set
