@@ -97,7 +97,9 @@ const ComponentPreviews = () => {
                 <LoginPage/>
             </ComponentPreview>
             <ComponentPreview path="/NewRequestPage">
-                <NewRequestPage user={user} />
+                <MemoryRouter initialEntries={['/requests/new']}>
+                    <NewRequestPage user={user} />
+                </MemoryRouter>
             </ComponentPreview>
             <ComponentPreview path="/NotFoundPage">
                 <NotFoundPage/>

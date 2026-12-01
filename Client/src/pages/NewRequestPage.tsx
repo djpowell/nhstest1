@@ -3,6 +3,7 @@
 } from '@mui/material'
 
 import {useState} from "react";
+import {useNavigate} from 'react-router'
 import {type User} from "../api/user.ts";
 import SelectDates from "../components/requestform/SelectDates.tsx";
 import SelectLocation from "../components/requestform/SelectLocation.tsx";
@@ -24,9 +25,8 @@ const steps = [
 // TODO pass this in
 const agreementText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.";
 
-/* TODO add a cancel button to the stepper? */
-
 export default function NewRequestPage({user}: {user: User}) {
+    const navigate = useNavigate()
     const [activeStep, setActiveStep] = useState(0);
     const [submissionError, setSubmissionError] = useState<string | null>(null)
     const [submissionComplete, setSubmissionComplete] = useState(false)
@@ -115,6 +115,10 @@ export default function NewRequestPage({user}: {user: User}) {
         setActiveStep((prevActiveStep) => prevActiveStep - 1);
     };
 
+    const handleCancel = () => {
+        navigate('/requests')
+    }
+
     return (
         <>
             <Typography component="h1" variant="h4">New Request</Typography>
@@ -166,6 +170,9 @@ export default function NewRequestPage({user}: {user: User}) {
 
             {/* Stepper navigation */}
             
+            <Button disabled={isSubmitting} onClick={handleCancel}>
+                {submissionComplete ? 'Requests' : 'Cancel'}
+            </Button>
             <Button disabled={activeStep === 0} onClick={handleBack}>
                 Back
             </Button>

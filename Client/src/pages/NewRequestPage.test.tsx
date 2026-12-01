@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
-import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, cleanup, fireEvent, render as renderComponent, screen, waitFor} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {Link, MemoryRouter, Route, Routes} from 'react-router'
+import type {ReactElement} from 'react'
 import dayjs from 'dayjs'
 import {submitNewRequest} from '../api/request.ts'
 import type {Location, RequestDates} from '../models/spaceRequest.ts'
@@ -80,6 +82,18 @@ const fillAdminDetails = (costCode = 'CC-123', name = 'Budget Holder', email = '
     fireEvent.change(screen.getByRole('textbox', {name: 'Budget Holder Email'}), {target: {value: email}})
 }
 
+const render = (element: ReactElement) => renderComponent(
+    <MemoryRouter initialEntries={['/requests/new']}>
+        <Routes>
+            <Route path="/requests/new" element={element}/>
+            <Route path="/requests" element={<>
+                <h1>Requests</h1>
+                <Link to="/requests/new">New Request</Link>
+            </>}/>
+        </Routes>
+    </MemoryRouter>
+)
+
 beforeEach(() => {
     submitNewRequestMock.mockResolvedValue(undefined)
 })
@@ -141,6 +155,7 @@ describe('NewRequestPage confirmation', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
 
         expect(screen.getByRole('button', {name: 'Submitting…'})).toBeDisabled()
+        expect(screen.getByRole('button', {name: 'Cancel'})).toBeDisabled()
         expect(submitNewRequestMock).toHaveBeenCalledWith({
             costCode: 'CC-123',
             budgetHolderName: 'Budget Holder',
@@ -160,6 +175,7 @@ describe('NewRequestPage confirmation', () => {
 
         await waitFor(() => expect(screen.getByText('Request submitted.')).toBeInTheDocument())
         expect(screen.getByRole('button', {name: 'Finish'})).toBeDisabled()
+        expect(screen.getByRole('button', {name: 'Requests'})).toBeEnabled()
     })
 
     it('blocks advancing from the incomplete date step', () => {
@@ -217,6 +233,34 @@ describe('NewRequestPage confirmation', () => {
         fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
         expect(await screen.findByText('Request submitted.')).toBeInTheDocument()
         expect(submitNewRequestMock).toHaveBeenCalledTimes(2)
+    })
+})
+
+describe('NewRequestPage cancellation', () => {
+    it('returns to requests without submitting when cancelled from the first step', () => {
+        render(<NewRequestPage user={user}/>)
+
+        fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
+
+        expect(screen.getByRole('heading', {name: 'Requests'})).toBeInTheDocument()
+        expect(submitNewRequestMock).not.toHaveBeenCalled()
+    })
+
+    it('discards the draft from a later step and starts fresh when reopened', () => {
+        render(<NewRequestPage user={user}/>)
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid location'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
+
+        expect(screen.getByRole('heading', {name: 'Requests'})).toBeInTheDocument()
+        expect(submitNewRequestMock).not.toHaveBeenCalled()
+
+        fireEvent.click(screen.getByRole('link', {name: 'New Request'}))
+
+        expect(screen.getByRole('button', {name: 'Set valid dates'})).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
     })
 })
 
