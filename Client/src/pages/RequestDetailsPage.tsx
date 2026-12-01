@@ -91,9 +91,11 @@ export default function RequestDetailsPage({user}: {user: User}) {
             {decisionError && <Typography role="alert" color="error">{decisionError}</Typography>}
             {currentRequest && <RequestDetailsTable request={currentRequest} forApproval={true}/>}
             <BottomActionBar>
+                <Button component={Link} to="/requests" variant="outlined">Return to requests</Button>
                 {canDecide && <>
                     <Button
                         variant="contained"
+                        sx={{ml: 'auto'}}
                         disabled={isDeciding || isLoading}
                         onClick={() => void handleDecision('accept')}
                     >Accept</Button>
@@ -103,7 +105,6 @@ export default function RequestDetailsPage({user}: {user: User}) {
                         onClick={() => void handleDecision('reject')}
                     >Reject</Button>
                 </>}
-                <Button component={Link} to="/requests" variant="contained">Return to requests</Button>
             </BottomActionBar>
         </>
     )
