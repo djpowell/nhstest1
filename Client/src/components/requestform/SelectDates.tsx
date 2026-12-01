@@ -27,11 +27,7 @@ export default function SelectDates({user, value, onChange}: SelectDatesProps) {
                 <TableCell component="th">Email</TableCell>
                 <TableCell component="td">{user.email}</TableCell>
             </TableRow>
-            <TableRow>
-                <TableCell component="th">Role</TableCell>
-                <TableCell component="td">{user.role}</TableCell>
-            </TableRow>
-
+            
             <TableRow>
                 <TableCell component="th">Request Start Date</TableCell>
                 <TableCell component="td">
