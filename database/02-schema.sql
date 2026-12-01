@@ -96,16 +96,3 @@ go
 create unique index Users_Email_uindex
     on ef.Users (Email)
 go
-
-create view Locations as
-select B.BuildingId,
-       S.SiteId,
-       R.RegionId,
-       B.BuildingName,
-       S.SiteName,
-       R.RegionName
-from ef.Buildings B
-         inner join ef.Sites S on S.SiteId = B.SiteId
-         inner join ef.Regions R on R.RegionId = S.RegionId
-go
-
