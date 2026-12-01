@@ -16,10 +16,6 @@ export default function SelectDates({user, value, onChange}: SelectDatesProps) {
     return <Table>
         <TableBody>
             <TableRow>
-                <TableCell component="th">User Id</TableCell>
-                <TableCell component="td">{user.userId}</TableCell>
-            </TableRow>
-            <TableRow>
                 <TableCell component="th">Name</TableCell>
                 <TableCell component="td">{user.userName}</TableCell>
             </TableRow>
