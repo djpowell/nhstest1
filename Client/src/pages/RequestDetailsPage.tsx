@@ -4,7 +4,7 @@ import {Link, useParams} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError, type RequestDecision} from '../api/request.ts'
 import type {User} from '../api/user.ts'
 import RequestDetailsTable from '../components/RequestDetailsTable.tsx'
-import {getRequestStatusCaption, type StructuredRequestDetails} from '../models/spaceRequest.ts'
+import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 
 export default function RequestDetailsPage({user}: {user: User}) {
     const [request, setRequest] = useState<StructuredRequestDetails>()
@@ -88,29 +88,21 @@ export default function RequestDetailsPage({user}: {user: User}) {
             {isLoading && <Typography>Loading...</Typography>}
             {error && <Typography role="alert" color="error">{error}</Typography>}
             {decisionError && <Typography role="alert" color="error">{decisionError}</Typography>}
-            {currentRequest && (isAdministrator
-                ? <>
-                    <RequestDetailsTable request={currentRequest} forApproval={true}/>
-                    {canDecide && <>
-                        <Button
-                            variant="contained"
-                            disabled={isDeciding || isLoading}
-                            onClick={() => void handleDecision('accept')}
-                        >Accept</Button>
-                        <Button
-                            variant="contained"
-                            disabled={isDeciding || isLoading}
-                            onClick={() => void handleDecision('reject')}
-                        >Reject</Button>
-                    </>}
-                </>
-                : <>
-                    <Typography component="h2" variant="h6">Status</Typography>
-                    <Typography role="status">{getRequestStatusCaption(
-                        currentRequest.approvalDetails.statusId,
-                        currentRequest.approvalDetails.statusCaption
-                    )}</Typography>
-                </>)}
+            {currentRequest && <>
+                <RequestDetailsTable request={currentRequest} forApproval={true}/>
+                {canDecide && <>
+                    <Button
+                        variant="contained"
+                        disabled={isDeciding || isLoading}
+                        onClick={() => void handleDecision('accept')}
+                    >Accept</Button>
+                    <Button
+                        variant="contained"
+                        disabled={isDeciding || isLoading}
+                        onClick={() => void handleDecision('reject')}
+                    >Reject</Button>
+                </>}
+            </>}
             <Button component={Link} to="/requests" variant="contained">Return to requests</Button>
         </>
     )

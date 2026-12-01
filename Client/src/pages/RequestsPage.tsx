@@ -10,6 +10,7 @@ import {Button,
 } from '@mui/material'
 import {fetchRequests} from '../api/requests'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
+import {Link} from 'react-router'
 
 // TODO have a separate type for the minimal details shown on the requests list
 
@@ -29,7 +30,7 @@ function RequestTable({requests}: {requests: StructuredRequestDetails[]}) {
                         <TableCell>{request.adminDetails.costCode}</TableCell>
                         <TableCell>{request.user.userId}</TableCell>
                         <TableCell>
-                            <Button variant="contained">Edit</Button>
+                            <Button variant="contained" component={Link} to={`/requests/${request.spaceRequestId}`}>View</Button>
                         </TableCell>
                     </TableRow>))
                 }

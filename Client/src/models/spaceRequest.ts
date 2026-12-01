@@ -28,10 +28,6 @@ export interface SpaceRequestDetails {
     additionalRequirements: string | null
 }
 
-export function getRequestStatusCaption(statusId: number, statusCaption: string): string {
-    return statusId === 2 ? 'Accepted' : statusCaption
-}
-
 export interface NewSpaceRequest {
     costCode: string
     budgetHolderName: string
