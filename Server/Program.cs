@@ -21,7 +21,15 @@ builder.Services.AddIdentityCore<IdentityUser<int>>()
     .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<IdentityDbContext>();
 
-builder.Services.AddAuthentication(sessionScheme).AddCookie(sessionScheme);
+builder.Services.AddAuthentication(sessionScheme).AddCookie(sessionScheme, options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return Task.CompletedTask;
+    };
+});
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -34,6 +42,7 @@ app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch 
 app.MapGet("/api/status", () => Results.Ok(new { message = "API is running" }));
 
 app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapPost("/api/auth/login", async (AppDbContext db, HttpContext context, LoginRequestDto login) =>
 {
@@ -75,10 +84,12 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
     return Results.NoContent();
 });
 
+var businessApi = app.MapGroup("/api").RequireAuthorization();
+
 // TODO don't allow create time to be set
-app.MapPost("/api/request/new", (AppDbContext db, NewSpaceRequestDto req) =>
+businessApi.MapPost("/request/new", (AppDbContext db, HttpContext context, NewSpaceRequestDto req) =>
 {
-    const int userId = 1; // TODO get from session
+    var userId = int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     const int statusSubmitted = 1; // TODO get from db
     db.SpaceRequests.Add(new SpaceRequest
     {
@@ -98,7 +109,7 @@ app.MapPost("/api/request/new", (AppDbContext db, NewSpaceRequestDto req) =>
     return Results.Ok();
 });
 
-app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
+businessApi.MapPost("/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
 {
     // TODO decide on the url path
     var request = db.SpaceRequests.Find(req.RequestId)
@@ -109,7 +120,7 @@ app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceReq
     return Results.Ok();
 });
 
-app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
+businessApi.MapGet("/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 {
     // TODO remove dupe select logic
     return db.SpaceRequests.Where(r => r.SpaceRequestId == requestId)
@@ -142,7 +153,7 @@ app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
         }).SingleOrDefault();
 });
 
-app.MapGet("/api/requests", (AppDbContext db) =>
+businessApi.MapGet("/requests", (AppDbContext db) =>
 {
     // TODO select columns
     // return db.SpaceRequests.ToList();
@@ -176,26 +187,24 @@ app.MapGet("/api/requests", (AppDbContext db) =>
     return ret;
 });
 
-app.MapGet("/api/locations", (AppDbContext db) =>
+businessApi.MapGet("/locations", (AppDbContext db) =>
 {
     // TODO select columns
     return db.Regions.ToList();
 });
 
-app.MapGet("/api/locations/{regionId:int}", (AppDbContext db, int regionId) =>
+businessApi.MapGet("/locations/{regionId:int}", (AppDbContext db, int regionId) =>
 {
     // TODO select columns
     return db.Sites.Where(r => r.RegionId == regionId).ToList();
 });
 
 // TODO could confirm that region and site are sensible
-app.MapGet($"/api/locations/{{regionId:int}}/{{siteId:int}}", (AppDbContext db, int regionId, int siteId) =>
+businessApi.MapGet($"/locations/{{regionId:int}}/{{siteId:int}}", (AppDbContext db, int regionId, int siteId) =>
 {
     // TODO select columns
     return db.Buildings.Where(r => r.SiteId == siteId).ToList();
 });
-
-// TODO implement auth
 
 app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
