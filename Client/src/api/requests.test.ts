@@ -14,7 +14,11 @@ describe('fetchRequests', () => {
 
         await expect(fetchRequests()).resolves.toEqual(requests)
 
-        expect(fetchMock).toHaveBeenCalledWith('/api/requests', { signal: undefined })
+        expect(fetchMock).toHaveBeenCalledWith('/api/requests', {
+            signal: undefined,
+            credentials: 'same-origin',
+            headers: new Headers(),
+        })
     })
 
     it('throws when the API responds unsuccessfully', async () => {
@@ -42,6 +46,10 @@ describe('fetchRequests', () => {
 
         await fetchRequests(signal)
 
-        expect(fetchMock).toHaveBeenCalledWith('/api/requests', { signal })
+        expect(fetchMock).toHaveBeenCalledWith('/api/requests', {
+            signal,
+            credentials: 'same-origin',
+            headers: new Headers(),
+        })
     })
 })

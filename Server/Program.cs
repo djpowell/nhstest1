@@ -1,8 +1,11 @@
+using System.Globalization;
 using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Server.Authentication;
 using Server.Data;
@@ -23,18 +26,59 @@ builder.Services.AddIdentityCore<IdentityUser<int>>()
     .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<IdentityDbContext>();
 
-builder.Services.AddAuthentication(sessionScheme).AddCookie(sessionScheme, options =>
-{
-    options.Events.OnRedirectToLogin = context =>
-    {
-        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-        return Task.CompletedTask;
-    };
-});
-builder.Services.AddAuthorization();
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = sessionScheme;
+        options.DefaultChallengeScheme = sessionScheme;
+        options.DefaultForbidScheme = sessionScheme;
+    })
+    .AddCookie(sessionScheme, options =>
+    {
+        options.Cookie.Name = "nhstest1.session";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.IsEssential = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.Path = "/";
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.SlidingExpiration = false;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            AutoReplenishment = true,
+            PermitLimit = 5,
+            QueueLimit = 0,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            Window = TimeSpan.FromMinutes(1)
+        }));
+});
 
 var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch =>
 {
@@ -42,51 +86,73 @@ app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"), branch 
     branch.UseStaticFiles();
 });
 
-app.MapGet("/api/status", () => Results.Ok(new { message = "API is running" }));
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/auth"))
+    {
+        context.Response.Headers.CacheControl = "no-store";
+    }
 
+    await next();
+});
+
+app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapGet("/api/status", () => Results.Ok(new { message = "API is running" }));
+
 app.MapGet("/api/auth/antiforgery", (HttpContext context, IAntiforgery antiforgery) =>
 {
-    context.Response.Headers.CacheControl = "no-store";
     var tokens = antiforgery.GetAndStoreTokens(context);
     return Results.Ok(new AntiforgeryTokenDto(tokens.RequestToken!));
 });
 
-app.MapPost("/api/auth/login", async (AppDbContext db, HttpContext context, LoginRequestDto login) =>
+app.MapPost("/api/auth/login", async (
+    HttpContext context,
+    LoginRequestDto request,
+    AppDbContext db) =>
 {
-    var user = await db.Users.Include(user => user.Role).SingleOrDefaultAsync(user => user.Email == login.Email);
-    if (user is null || user.Password != login.Password)
+    if (string.IsNullOrWhiteSpace(request.Email) || request.Password is null)
     {
-        return Results.Unauthorized();
+        return InvalidCredentials();
+    }
+
+    var user = await db.Users
+        .Include(candidate => candidate.Role)
+        .SingleOrDefaultAsync(candidate => candidate.Email == request.Email, context.RequestAborted);
+
+    if (user is null || !string.Equals(user.Password, request.Password, StringComparison.Ordinal))
+    {
+        return InvalidCredentials();
     }
 
     var claims = new[]
     {
-        new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+        new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString(CultureInfo.InvariantCulture)),
         new Claim(ClaimTypes.Name, user.Name),
-        new Claim(ClaimTypes.Role, user.Role.RoleCaption),
-        new Claim(ClaimTypes.Email, user.Email)
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role.RoleCaption)
     };
-    var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, sessionScheme));
-    await context.SignInAsync(sessionScheme, principal);
+    var identity = new ClaimsIdentity(claims, sessionScheme, ClaimTypes.Name, ClaimTypes.Role);
+    await context.SignInAsync(sessionScheme, new ClaimsPrincipal(identity), new AuthenticationProperties
+    {
+        IsPersistent = true
+    });
+
     return Results.Ok(new AuthSessionDto(user.UserId, user.Name, user.Role.RoleCaption, user.Email));
-}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
+}).RequireRateLimiting("login").AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 app.MapGet("/api/auth/session", (HttpContext context) =>
 {
-    if (context.User.Identity?.IsAuthenticated != true)
-    {
-        return Results.Unauthorized();
-    }
-
+    var principal = context.User;
     return Results.Ok(new AuthSessionDto(
-        int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!),
-        context.User.FindFirstValue(ClaimTypes.Name)!,
-        context.User.FindFirstValue(ClaimTypes.Role)!,
-        context.User.FindFirstValue(ClaimTypes.Email)!));
-});
+        int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!),
+        principal.FindFirstValue(ClaimTypes.Name)!,
+        principal.FindFirstValue(ClaimTypes.Role)!,
+        principal.FindFirstValue(ClaimTypes.Email)!));
+}).RequireAuthorization();
 
 app.MapPost("/api/auth/logout", async (HttpContext context) =>
 {
@@ -94,12 +160,10 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
     return Results.NoContent();
 }).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-var businessApi = app.MapGroup("/api").RequireAuthorization();
-
 // TODO don't allow create time to be set
-businessApi.MapPost("/request/new", (AppDbContext db, HttpContext context, NewSpaceRequestDto req) =>
+app.MapPost("/api/request/new", (HttpContext context, AppDbContext db, NewSpaceRequestDto req) =>
 {
-    var userId = int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var userId = int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
     const int statusSubmitted = 1; // TODO get from db
     db.SpaceRequests.Add(new SpaceRequest
     {
@@ -117,9 +181,9 @@ businessApi.MapPost("/request/new", (AppDbContext db, HttpContext context, NewSp
     });
     db.SaveChanges();
     return Results.Ok();
-}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
+}).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-businessApi.MapPost("/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
+app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
 {
     // TODO decide on the url path
     var request = db.SpaceRequests.Find(req.RequestId)
@@ -128,9 +192,9 @@ businessApi.MapPost("/requests/{requestId:int}/approval", (AppDbContext db, Spac
     request.StatusId = req.StatusId;
     db.SaveChanges(); // TODO handle errors
     return Results.Ok();
-}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
+}).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-businessApi.MapGet("/requests/{requestId:int}", (AppDbContext db, int requestId) =>
+app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 {
     // TODO remove dupe select logic
     return db.SpaceRequests.Where(r => r.SpaceRequestId == requestId)
@@ -161,9 +225,9 @@ businessApi.MapGet("/requests/{requestId:int}", (AppDbContext db, int requestId)
             RoleCaption = r.RequesterUser.Role.RoleCaption,
             AdditionalRequirements = r.AdditionalRequirements
         }).SingleOrDefault();
-});
+}).RequireAuthorization();
 
-businessApi.MapGet("/requests", (AppDbContext db) =>
+app.MapGet("/api/requests", (AppDbContext db) =>
 {
     // TODO select columns
     // return db.SpaceRequests.ToList();
@@ -195,27 +259,31 @@ businessApi.MapGet("/requests", (AppDbContext db) =>
         AdditionalRequirements = r.AdditionalRequirements
     }).ToList();
     return ret;
-});
+}).RequireAuthorization();
 
-businessApi.MapGet("/locations", (AppDbContext db) =>
+app.MapGet("/api/locations", (AppDbContext db) =>
 {
     // TODO select columns
     return db.Regions.ToList();
-});
+}).RequireAuthorization();
 
-businessApi.MapGet("/locations/{regionId:int}", (AppDbContext db, int regionId) =>
+app.MapGet("/api/locations/{regionId:int}", (AppDbContext db, int regionId) =>
 {
     // TODO select columns
     return db.Sites.Where(r => r.RegionId == regionId).ToList();
-});
+}).RequireAuthorization();
 
 // TODO could confirm that region and site are sensible
-businessApi.MapGet($"/locations/{{regionId:int}}/{{siteId:int}}", (AppDbContext db, int regionId, int siteId) =>
+app.MapGet($"/api/locations/{{regionId:int}}/{{siteId:int}}", (AppDbContext db, int regionId, int siteId) =>
 {
     // TODO select columns
     return db.Buildings.Where(r => r.SiteId == siteId).ToList();
-});
+}).RequireAuthorization();
 
 app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 app.Run();
+
+static IResult InvalidCredentials() => Results.Json(
+    new { message = "Invalid email or password." },
+    statusCode: StatusCodes.Status401Unauthorized);

@@ -1,5 +1,5 @@
 ﻿import {
-    Button, Step, StepLabel, Stepper, Typography
+    Alert, Button, Step, StepLabel, Stepper, Typography
 } from '@mui/material'
 
 import {useState} from "react";
@@ -27,6 +27,9 @@ const agreementText = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, 
 
 export default function NewRequestPage({user}: {user: User}) {
     const [activeStep, setActiveStep] = useState(0);
+    const [submissionError, setSubmissionError] = useState<string | null>(null)
+    const [submissionComplete, setSubmissionComplete] = useState(false)
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     const [requestDates, setRequestDates] = useState<RequestDates>({
         startDate: null,
@@ -79,14 +82,18 @@ export default function NewRequestPage({user}: {user: User}) {
         }
     };
 
-    const handleFinish = () => {
-        // TODO 
-        const req = toNewSpaceRequest();
-        console.log(req);
-        window.alert('submitting');
-        submitNewRequest(req).then(r => { // TODO pass signal?
-            window.alert('submitted');
-        }) ;
+    const handleFinish = async () => {
+        setSubmissionError(null)
+        setSubmissionComplete(false)
+        setIsSubmitting(true)
+        try {
+            await submitNewRequest(toNewSpaceRequest())
+            setSubmissionComplete(true)
+        } catch (error) {
+            setSubmissionError(error instanceof Error ? error.message : 'Failed to submit request.')
+        } finally {
+            setIsSubmitting(false)
+        }
     };
 
     const handleBack = () => {
@@ -134,7 +141,8 @@ export default function NewRequestPage({user}: {user: User}) {
                 <ConfirmRequest agreementText={agreementText} />
             }
 
-            {/* TODO add notification that submission succeeded */}
+            {submissionError && <Alert severity="error">{submissionError}</Alert>}
+            {submissionComplete && <Alert severity="success">Request submitted.</Alert>}
 
             {/* Stepper navigation */}
             
@@ -144,9 +152,10 @@ export default function NewRequestPage({user}: {user: User}) {
             <Button
                 variant="contained"
                 onClick={handleNext}
+                disabled={isSubmitting || submissionComplete}
                 sx={{ml: 1}} // TODO what is ml?
             >
-                {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+                {isSubmitting ? 'Submitting…' : activeStep === steps.length - 1 ? 'Finish' : 'Next'}
             </Button>
         </>
     )
