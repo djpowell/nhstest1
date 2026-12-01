@@ -25,6 +25,7 @@ builder.Services.AddDbContext<IdentityDbContext>(options =>
 builder.Services.AddIdentityCore<IdentityUser<int>>()
     .AddRoles<IdentityRole<int>>()
     .AddEntityFrameworkStores<IdentityDbContext>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 builder.Services.AddAuthentication(options =>
@@ -112,7 +113,8 @@ app.MapGet("/api/auth/antiforgery", (HttpContext context, IAntiforgery antiforge
 app.MapPost("/api/auth/login", async (
     HttpContext context,
     LoginRequestDto request,
-    AppDbContext db) =>
+    AppDbContext db,
+    IPasswordHasher<User> passwordHasher) =>
 {
     if (string.IsNullOrWhiteSpace(request.Email) || request.Password is null)
     {
@@ -123,7 +125,20 @@ app.MapPost("/api/auth/login", async (
         .Include(candidate => candidate.Role)
         .SingleOrDefaultAsync(candidate => candidate.Email == request.Email, context.RequestAborted);
 
-    if (user is null || !string.Equals(user.Password, request.Password, StringComparison.Ordinal))
+    if (user is null || string.IsNullOrEmpty(user.Password))
+    {
+        return InvalidCredentials();
+    }
+
+    try
+    {
+        var result = passwordHasher.VerifyHashedPassword(user, user.Password, request.Password);
+        if (result is not (PasswordVerificationResult.Success or PasswordVerificationResult.SuccessRehashNeeded))
+        {
+            return InvalidCredentials();
+        }
+    }
+    catch (FormatException)
     {
         return InvalidCredentials();
     }
@@ -345,3 +360,5 @@ app.Run();
 static IResult InvalidCredentials() => Results.Json(
     new { message = "Invalid email or password." },
     statusCode: StatusCodes.Status401Unauthorized);
+
+public partial class Program { }
