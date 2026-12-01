@@ -54,7 +54,14 @@ describe('AppLayout', () => {
         renderLayout({status: 'signedOut'})
 
         expect(screen.getByRole('link', {name: 'Login'})).toBeInTheDocument()
+        expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
         expect(screen.queryByText('Role: Administrator')).not.toBeInTheDocument()
+    })
+
+    it('shows the new request link to requesters', () => {
+        renderLayout({status: 'signedIn', user: {...user, role: 'User'}})
+
+        expect(screen.getByRole('link', {name: 'New request'})).toBeInTheDocument()
     })
 
     it('signs out and navigates to the login page', async () => {
