@@ -196,7 +196,7 @@ app.MapPost("/api/request/new", (HttpContext context, AppDbContext db, NewSpaceR
     });
     db.SaveChanges();
     return Results.Ok();
-}).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
+}).RequireAuthorization(policy => policy.RequireRole("User")).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
 {

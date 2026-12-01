@@ -17,7 +17,7 @@
 | `POST` | `/api/auth/login`                    | Sign in; requires an antiforgery token       |
 | `GET`  | `/api/auth/session`                  | Return current user information or `401`     |
 | `POST` | `/api/auth/logout`                   | Clear the browser cookie; requires an antiforgery token |
-| `POST` | `/api/request/new`                   | Create a request as the signed-in user       |
+| `POST` | `/api/request/new`                   | Create a request as the signed-in user; requires the `User` role |
 | `POST` | `/api/requests/<id>/approval`        | Update request status                        |
 | `GET`  | `/api/requests`                      | Return personal requests or administrator status lists |
 | `GET`  | `/api/requests/<id>`                 | Return request details/confirmation form     |
