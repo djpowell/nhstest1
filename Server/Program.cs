@@ -227,11 +227,69 @@ app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
         }).SingleOrDefault();
 }).RequireAuthorization();
 
-app.MapGet("/api/requests", (AppDbContext db) =>
+app.MapGet("/api/requests", async (HttpContext context, AppDbContext db) =>
 {
+    var query = context.Request.Query;
+    if (query.Keys.Any(key => !string.Equals(key, "scope", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(key, "status", StringComparison.OrdinalIgnoreCase)))
+    {
+        return Results.BadRequest();
+    }
+
+    if (query.TryGetValue("scope", out var scopeValues) && scopeValues.Count != 1
+        || query.TryGetValue("status", out var statusValues) && statusValues.Count != 1)
+    {
+        return Results.BadRequest();
+    }
+
+    var scope = query.TryGetValue("scope", out scopeValues) ? scopeValues[0] : "mine";
+    var status = query.TryGetValue("status", out statusValues) ? statusValues[0] : "all";
+    if (scope is not ("mine" or "all") || status is not ("all" or "submitted" or "decided"))
+    {
+        return Results.BadRequest();
+    }
+
+    if (!int.TryParse(
+            context.User.FindFirstValue(ClaimTypes.NameIdentifier),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var userId)
+        || userId <= 0)
+    {
+        return Results.Unauthorized();
+    }
+
+    if (scope == "all")
+    {
+        if (status == "all")
+        {
+            return Results.BadRequest();
+        }
+
+        if (!context.User.IsInRole("Administrator"))
+        {
+            return Results.Forbid();
+        }
+    }
+
+    IQueryable<SpaceRequest> requests = db.SpaceRequests;
+    if (scope == "mine")
+    {
+        requests = requests.Where(request => request.RequesterUserId == userId);
+    }
+    if (status == "submitted")
+    {
+        requests = requests.Where(request => request.Status.StatusCaption == "Submitted");
+    }
+    else if (status == "decided")
+    {
+        requests = requests.Where(request => request.Status.StatusCaption == "Approved"
+            || request.Status.StatusCaption == "Rejected");
+    }
+
     // TODO select columns
     // return db.SpaceRequests.ToList();
-    var ret = db.SpaceRequests.Select(r => new SpaceRequestDetailsDto()
+    var ret = await requests.Select(r => new SpaceRequestDetailsDto()
     {
         SpaceRequestId = r.SpaceRequestId,
         BuildingId = r.Building.BuildingId,
@@ -257,8 +315,8 @@ app.MapGet("/api/requests", (AppDbContext db) =>
         RoleId = r.RequesterUser.Role.RoleId,
         RoleCaption = r.RequesterUser.Role.RoleCaption,
         AdditionalRequirements = r.AdditionalRequirements
-    }).ToList();
-    return ret;
+    }).ToListAsync(context.RequestAborted);
+    return Results.Ok(ret);
 }).RequireAuthorization();
 
 app.MapGet("/api/locations", (AppDbContext db) =>
