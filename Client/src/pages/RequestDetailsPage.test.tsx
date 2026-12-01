@@ -98,13 +98,25 @@ afterEach(() => {
 })
 
 describe('RequestDetailsPage', () => {
-    it('shows only the current status to a requester', async () => {
-        fetchRequestMock.mockResolvedValueOnce(createRequest(2, 'Approved'))
+    it.each([
+        {statusId: 1, statusCaption: 'Submitted', displayedStatus: 'Submitted'},
+        {statusId: 2, statusCaption: 'Approved', displayedStatus: 'Approved'}
+    ])('shows request details and $displayedStatus to a requester', async ({statusId, statusCaption, displayedStatus}) => {
+        fetchRequestMock.mockResolvedValueOnce(createRequest(statusId, statusCaption))
         renderPage(requester)
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Accepted')
-        expect(screen.queryByText('Requester')).not.toBeInTheDocument()
-        expect(screen.queryByText('Budget Holder')).not.toBeInTheDocument()
+        expect(await screen.findByRole('status')).toHaveTextContent(displayedStatus)
+        expect(screen.getByText('Requested by')).toBeInTheDocument()
+        expect(screen.getByText('Requester')).toBeInTheDocument()
+        expect(screen.getByText('Budget Holder')).toBeInTheDocument()
+        expect(screen.getByText('holder@example.com')).toBeInTheDocument()
+        expect(screen.getByText('North Region')).toBeInTheDocument()
+        expect(screen.getByText('North Site')).toBeInTheDocument()
+        expect(screen.getByText('Building 5')).toBeInTheDocument()
+        expect(screen.getByText('Request ID')).toBeInTheDocument()
+        expect(screen.getByText('42')).toBeInTheDocument()
+        expect(screen.getByText('Request Created Time')).toBeInTheDocument()
+        expect(screen.getByText('Request Approved Time')).toBeInTheDocument()
         expect(screen.queryByRole('button', {name: 'Accept'})).not.toBeInTheDocument()
         expect(screen.queryByRole('button', {name: 'Reject'})).not.toBeInTheDocument()
     })
@@ -119,7 +131,7 @@ describe('RequestDetailsPage', () => {
     })
 
     it.each([
-        {statusId: 2, statusCaption: 'Approved', displayedStatus: 'Accepted'},
+        {statusId: 2, statusCaption: 'Approved', displayedStatus: 'Approved'},
         {statusId: 3, statusCaption: 'Rejected', displayedStatus: 'Rejected'}
     ])('shows $displayedStatus without decision actions for an administrator', async ({statusId, statusCaption, displayedStatus}) => {
         fetchRequestMock.mockResolvedValueOnce(createRequest(statusId, statusCaption))
@@ -148,7 +160,7 @@ describe('RequestDetailsPage', () => {
         expect(screen.getByRole('heading', {name: 'Requests list'})).toBeInTheDocument()
     })
 
-    it('reloads and displays the accepted status after a successful decision', async () => {
+    it('reloads and displays the approved status after a successful decision', async () => {
         fetchRequestMock
             .mockResolvedValueOnce(createRequest(1, 'Submitted'))
             .mockResolvedValueOnce(createRequest(2, 'Approved'))
@@ -157,7 +169,7 @@ describe('RequestDetailsPage', () => {
         fireEvent.click(await screen.findByRole('button', {name: 'Accept'}))
 
         expect(decideRequestMock).toHaveBeenCalledWith('42', 'accept')
-        expect(await screen.findByText('Accepted')).toBeInTheDocument()
+        expect(await screen.findByText('Approved')).toBeInTheDocument()
         expect(screen.queryByRole('button', {name: 'Accept'})).not.toBeInTheDocument()
     })
 
@@ -207,6 +219,6 @@ describe('RequestDetailsPage', () => {
         expect(decideRequestMock).toHaveBeenCalledOnce()
 
         await act(async () => finishDecision?.())
-        expect(await screen.findByText('Accepted')).toBeInTheDocument()
+        expect(await screen.findByText('Approved')).toBeInTheDocument()
     })
 })

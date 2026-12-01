@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import {cleanup, render, screen, waitFor} from '@testing-library/react'
+import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import dayjs from 'dayjs'
+import {MemoryRouter, Route, Routes, useParams} from 'react-router'
 import {fetchRequests} from '../api/requests.ts'
 import RequestsPage from './RequestsPage.tsx'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
@@ -62,11 +63,31 @@ afterEach(() => {
 
 describe('RequestsPage', () => {
     it('renders request list values from the structured model', async () => {
-        render(<RequestsPage />)
+        render(<MemoryRouter><RequestsPage /></MemoryRouter>)
 
         await waitFor(() => {
             expect(screen.getByRole('cell', {name: 'CC-123'})).toBeInTheDocument()
             expect(screen.getByRole('cell', {name: '8'})).toBeInTheDocument()
         })
+    })
+
+    it('opens the selected request when Edit is clicked', async () => {
+        fetchRequestsMock.mockResolvedValue([request, {...request, spaceRequestId: 42}])
+
+        function Details() {
+            const {requestId} = useParams()
+            return <div>Request {requestId}</div>
+        }
+
+        render(<MemoryRouter initialEntries={['/requests']}>
+            <Routes>
+                <Route path="/requests" element={<RequestsPage />} />
+                <Route path="/requests/:requestId" element={<Details />} />
+            </Routes>
+        </MemoryRouter>)
+
+        const links = await screen.findAllByRole('link', {name: 'View'})
+        fireEvent.click(links[1])
+        expect(screen.getByText('Request 42')).toBeInTheDocument()
     })
 })

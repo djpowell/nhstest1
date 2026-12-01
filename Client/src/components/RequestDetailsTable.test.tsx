@@ -86,7 +86,7 @@ describe('RequestDetailsTable', () => {
         expect(screen.getByText('Request Created Time')).toBeInTheDocument()
         expect(screen.getByText('Request Approved Time')).toBeInTheDocument()
         expect(screen.getByText('Status')).toBeInTheDocument()
-        expect(screen.getByText('Accepted')).toBeInTheDocument()
+        expect(screen.getByRole('status')).toHaveTextContent('Approved')
         expect(screen.queryByText('Invalid Date')).not.toBeInTheDocument()
     })
 })
