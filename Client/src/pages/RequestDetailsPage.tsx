@@ -1,5 +1,5 @@
 ﻿import {useEffect, useRef, useState} from 'react'
-import {Button, Typography} from '@mui/material'
+import {Box, Button, SvgIcon, Typography} from '@mui/material'
 import {Link, useParams} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError, type RequestDecision} from '../api/request.ts'
 import type {User} from '../api/user.ts'
@@ -91,20 +91,24 @@ export default function RequestDetailsPage({user}: {user: User}) {
             {decisionError && <Typography role="alert" color="error">{decisionError}</Typography>}
             {currentRequest && <RequestDetailsTable request={currentRequest} forApproval={true}/>}
             <BottomActionBar>
-                <Button component={Link} to="/requests" variant="outlined">Return to requests</Button>
-                {canDecide && <>
-                    <Button
-                        variant="contained"
-                        sx={{ml: 'auto'}}
-                        disabled={isDeciding || isLoading}
-                        onClick={() => void handleDecision('accept')}
-                    >Accept</Button>
-                    <Button
-                        variant="contained"
-                        disabled={isDeciding || isLoading}
-                        onClick={() => void handleDecision('reject')}
-                    >Reject</Button>
-                </>}
+                <Box sx={{display: 'grid', gridTemplateColumns: 'minmax(max-content, 1fr) auto minmax(max-content, 1fr)',
+                    alignItems: 'center', width: '100%', minWidth: 'max-content'}}>
+                    <Box><Button component={Link} to="/requests" variant="outlined">Return to requests</Button></Box>
+                    {canDecide && <Box sx={{display: 'flex', gap: 2}}>
+                        <Button
+                            variant="contained"
+                            startIcon={<SvgIcon><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></SvgIcon>}
+                            disabled={isDeciding || isLoading}
+                            onClick={() => void handleDecision('accept')}
+                        >Accept</Button>
+                        <Button
+                            variant="contained"
+                            startIcon={<SvgIcon><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></SvgIcon>}
+                            disabled={isDeciding || isLoading}
+                            onClick={() => void handleDecision('reject')}
+                        >Reject</Button>
+                    </Box>}
+                </Box>
             </BottomActionBar>
         </>
     )
