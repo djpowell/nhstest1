@@ -1,6 +1,8 @@
 # Authentication exercise notes
 
-This exercise authenticates against the existing `ef.Users` table and intentionally retains its plaintext passwords. Plaintext credential storage is unsafe; this design is not production-ready. Migrate passwords to a proper password-hashing scheme and complete an operational security review before production use.
+This exercise authenticates against the existing `ef.Users` table using ASP.NET Core Identity-compatible password hashes. The database owner must provision compatible hashes before deployment; plaintext passwords cannot authenticate. No automatic password conversion or schema change is included, so coordinate the external conversion and rollback plan and verify the actual database column capacity before rollout. The default Identity V3 hash is 84 characters and fits the existing 100-character mapping.
+
+Legacy hashes accepted by Identity, including those requiring rehash, remain usable but are not automatically upgraded on login. Complete an operational security review before production use.
 
 The persistent `nhstest1.session` cookie is `HttpOnly`, `SameSite=Lax`, and scoped to `/`. It is marked `Secure` outside local development, so deploy the API over HTTPS. Its authentication ticket expires 30 minutes after login, with no sliding renewal. Cookies from the previous custom session implementation will no longer authenticate.
 
