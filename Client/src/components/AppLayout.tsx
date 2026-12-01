@@ -37,9 +37,9 @@ export default function AppLayout() {
                                 {session.status === 'signedIn' ? (
                                     <>
                                         <Stack spacing={0} sx={{ minWidth: 0, maxWidth: { xs: '5rem', sm: '12rem' } }}>
-                                            <Typography component="span" variant="subtitle2" noWrap title={session.user.userName}
+                                            <Typography component="span" variant="subtitle2" noWrap title={session.user.name}
                                                         sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-                                                {session.user.userName}
+                                                {session.user.name}
                                             </Typography>
                                             <Typography component="span" variant="caption" noWrap title={`Role: ${session.user.role}`}
                                                         sx={{ color: 'text.secondary', lineHeight: 1.2 }}>

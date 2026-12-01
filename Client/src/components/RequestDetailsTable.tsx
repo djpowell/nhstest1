@@ -16,7 +16,7 @@ export default function RequestDetailsTable({request, forApproval}: RequestDetai
             <TableBody>
                 <TableRow>
                     <TableCell component="th" scope="row">Requested by</TableCell>
-                    <TableCell component="th" scope="row">{request.user.userName}</TableCell>
+                    <TableCell component="th" scope="row">{request.user.name}</TableCell>
                 </TableRow>
                 <TableRow>
                     <TableCell component="th" scope="row">Budget Holder Name</TableCell>

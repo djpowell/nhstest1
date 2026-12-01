@@ -161,7 +161,7 @@ export function fromSpaceRequestDetails(json: SpaceRequestDetails): StructuredRe
         spaceRequestId: json.spaceRequestId,
         user: {
             userId: json.userId,
-            userName: json.name,
+            name: json.name,
             email: json.email,
             role: json.roleCaption,
             roleId: json.roleId
@@ -230,7 +230,7 @@ export function toSpaceRequestDetails(details: StructuredRequestDetails): SpaceR
         requestedStartTime: serializeFetchedDate(details.requestDates.startDate, source?.requestedStartTime, 'Request start time')!,
         requestedEndTime: serializeFetchedDate(details.requestDates.endDate, source?.requestedEndTime, 'Request end time')!,
         userId: details.user.userId,
-        name: details.user.userName,
+        name: details.user.name,
         email: details.user.email,
         roleId: details.user.roleId,
         roleCaption: details.user.role,

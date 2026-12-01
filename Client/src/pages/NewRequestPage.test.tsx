@@ -77,7 +77,7 @@ vi.mock('../components/RequestDetailsTable.tsx', () => ({default: () => <div>Req
 
 const user = {
     userId: 1,
-    userName: 'Test User',
+    name: 'Test User',
     role: 'User',
     email: 'test@example.com',
 }

@@ -43,7 +43,7 @@ vi.mock('./components/requestform/SelectRequirements.tsx', () => ({
 
 const user = {
     userId: 1,
-    userName: 'Test User',
+    name: 'Test User',
     role: 'User',
     email: 'test@example.com',
 }

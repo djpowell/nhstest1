@@ -14,7 +14,7 @@ const request: StructuredRequestDetails = {
     spaceRequestId: 1,
     user: {
         userId: 8,
-        userName: 'Requester',
+        name: 'Requester',
         email: 'requester@example.com',
         role: 'Administrator',
         roleId: 6

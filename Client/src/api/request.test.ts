@@ -45,7 +45,7 @@ describe('fetchRequest', () => {
             spaceRequestId: 42,
             user: {
                 userId: 8,
-                userName: 'Requester',
+                name: 'Requester',
                 role: 'Administrator',
                 roleId: 6
             },

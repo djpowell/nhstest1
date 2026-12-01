@@ -4,7 +4,7 @@ export { fetchAntiforgeryToken } from './apiClient'
 
 export interface User {
   userId: number;
-  userName: string;
+  name: string;
   role: string;
   email: string;
 }

@@ -1,3 +1,3 @@
 namespace Server.DTOs;
 
-public sealed record AuthSessionDto(int UserId, string UserName, string Role, string Email);
+public sealed record AuthSessionDto(int UserId, string Name, string Role, string Email);

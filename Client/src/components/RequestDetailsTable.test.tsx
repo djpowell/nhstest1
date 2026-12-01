@@ -12,7 +12,7 @@ afterEach(cleanup)
 const draft: StructuredRequestDraft = {
     user: {
         userId: 8,
-        userName: 'Requester',
+        name: 'Requester',
         email: 'requester@example.com',
         role: 'User'
     },

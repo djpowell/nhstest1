@@ -18,7 +18,7 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
         <TableBody>
             <TableRow>
                 <TableCell component="th">Name</TableCell>
-                <TableCell component="td">{user.userName}</TableCell>
+                <TableCell component="td">{user.name}</TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Email</TableCell>

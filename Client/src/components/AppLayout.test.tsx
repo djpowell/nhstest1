@@ -11,7 +11,7 @@ vi.mock('../auth/SessionContext', () => ({useSession: vi.fn()}))
 
 const user = {
     userId: 1,
-    userName: 'Test User',
+    name: 'Test User',
     role: 'Administrator',
     email: 'test@example.com',
 }

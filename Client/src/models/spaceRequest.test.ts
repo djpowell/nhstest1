@@ -38,7 +38,7 @@ const response: SpaceRequestDetails = {
 const draft: StructuredRequestDraft = {
     user: {
         userId: 8,
-        userName: 'Requester',
+        name: 'Requester',
         email: 'requester@example.com',
         role: 'User'
     },
@@ -74,7 +74,7 @@ describe('space request mappings', () => {
             spaceRequestId: 42,
             user: {
                 userId: 8,
-                userName: 'Requester',
+                name: 'Requester',
                 email: 'requester@example.com',
                 role: 'Administrator',
                 roleId: 6

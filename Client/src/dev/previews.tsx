@@ -34,7 +34,7 @@ const ComponentPreviews = () => {
     
     const user: User = {
         userId: 1,
-        userName: "Preview User",
+        name: "Preview User",
         role: "admin",
         email: "preview@example.com"
     }
