@@ -1,5 +1,7 @@
 ﻿import {useEffect, useRef, useState} from 'react'
-import {Box, Button, SvgIcon, Typography} from '@mui/material'
+import {Box, Button, Typography} from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check'
+import CloseIcon from '@mui/icons-material/Close'
 import {Link, useParams} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError, type RequestDecision} from '../api/request.ts'
 import type {User} from '../api/user.ts'
@@ -97,13 +99,13 @@ export default function RequestDetailsPage({user}: {user: User}) {
                     {canDecide && <Box sx={{display: 'flex', gap: 2}}>
                         <Button
                             variant="contained"
-                            startIcon={<SvgIcon><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></SvgIcon>}
+                            startIcon={<CheckIcon/>}
                             disabled={isDeciding || isLoading}
                             onClick={() => void handleDecision('accept')}
                         >Accept</Button>
                         <Button
                             variant="contained"
-                            startIcon={<SvgIcon><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></SvgIcon>}
+                            startIcon={<CloseIcon/>}
                             disabled={isDeciding || isLoading}
                             onClick={() => void handleDecision('reject')}
                         >Reject</Button>
