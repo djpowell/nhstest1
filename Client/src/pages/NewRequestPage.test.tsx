@@ -5,33 +5,63 @@ import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import dayjs from 'dayjs'
 import {submitNewRequest} from '../api/request.ts'
-import type {AdminDetails, Location, RequestDates} from '../models/spaceRequest.ts'
+import type {Location, RequestDates} from '../models/spaceRequest.ts'
 import NewRequestPage from './NewRequestPage.tsx'
 
 vi.mock('../api/request.ts', () => ({submitNewRequest: vi.fn()}))
 vi.mock('../components/requestform/SelectDates.tsx', () => ({
-    default: ({onChange}: {onChange: (value: RequestDates) => void}) => <button onClick={() => onChange({
-        startDate: dayjs('2025-02-01T09:30:00'),
-        endDate: dayjs('2025-02-01T10:30:00')
-    })}>Set valid dates</button>
+    default: ({onChange, onValidationError}: {
+        onChange: (value: RequestDates) => void
+        onValidationError?: (field: 'startDate' | 'endDate', hasError: boolean) => void
+    }) => <>
+        <button onClick={() => onChange({startDate: null, endDate: null})}>Clear dates</button>
+        <button onClick={() => onChange({startDate: dayjs('invalid'), endDate: dayjs('2025-02-01T10:30:00')})}>Set invalid dates</button>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T11:30:00'),
+            endDate: dayjs('2025-02-01T10:30:00')
+        })}>Set reversed dates</button>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T09:30:00'),
+            endDate: dayjs('2025-02-01T09:30:00')
+        })}>Set equal dates</button>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T09:30:00'),
+            endDate: dayjs('2025-02-01T10:30:00')
+        })}>Set valid dates</button>
+        <button onClick={() => onValidationError?.('endDate', true)}>Report picker error</button>
+        <button onClick={() => onValidationError?.('endDate', false)}>Clear picker error</button>
+    </>
 }))
 vi.mock('../components/requestform/SelectLocation.tsx', () => ({
-    default: ({onChange}: {onChange: (value: Location) => void}) => <button onClick={() => onChange({
-        regionId: 3,
-        regionName: 'North Region',
-        siteId: 4,
-        siteName: 'North Site',
-        buildingId: 5,
-        buildingName: 'Building 5'
-    })}>Set valid location</button>
+    default: ({onChange}: {onChange: (value: Location) => void}) => <>
+        <button onClick={() => onChange({
+            regionId: 3,
+            regionName: 'North Region',
+            siteId: 4,
+            siteName: 'North Site',
+            buildingId: null,
+            buildingName: null
+        })}>Set location without building</button>
+        <button onClick={() => onChange({
+            regionId: 3,
+            regionName: 'North Region',
+            siteId: 4,
+            siteName: 'North Site',
+            buildingId: 0,
+            buildingName: 'Building 0'
+        })}>Set invalid building</button>
+        <button onClick={() => onChange({
+            regionId: 3,
+            regionName: 'North Region',
+            siteId: 4,
+            siteName: 'North Site',
+            buildingId: 5,
+            buildingName: 'Building 5'
+        })}>Set valid location</button>
+    </>
 }))
-vi.mock('../components/requestform/SelectRequirements.tsx', () => ({default: () => <div>Select Requirements</div>}))
-vi.mock('../components/requestform/SelectAdmin.tsx', () => ({
-    default: ({onChange}: {onChange: (value: AdminDetails) => void}) => <button onClick={() => onChange({
-        costCode: 'CC-123',
-        budgetHolderName: 'Budget Holder',
-        budgetHolderEmail: 'holder@example.com'
-    })}>Set valid admin details</button>
+vi.mock('../components/requestform/SelectRequirements.tsx', () => ({
+    default: () => <div data-testid="requirements-step">Select Requirements</div>
 }))
 vi.mock('../components/RequestDetailsTable.tsx', () => ({default: () => <div>Request details</div>}))
 
@@ -43,6 +73,12 @@ const user = {
 }
 
 const submitNewRequestMock = vi.mocked(submitNewRequest)
+
+const fillAdminDetails = (costCode = 'CC-123', name = 'Budget Holder', email = 'holder@example.com') => {
+    fireEvent.change(screen.getByRole('textbox', {name: 'Cost Code'}), {target: {value: costCode}})
+    fireEvent.change(screen.getByRole('textbox', {name: 'Budget Holder Name'}), {target: {value: name}})
+    fireEvent.change(screen.getByRole('textbox', {name: 'Budget Holder Email'}), {target: {value: email}})
+}
 
 beforeEach(() => {
     submitNewRequestMock.mockResolvedValue(undefined)
@@ -66,7 +102,7 @@ const renderConfirmation = (withValidData = false) => {
     fireEvent.click(screen.getByRole('button', {name: 'Next'}))
     fireEvent.click(screen.getByRole('button', {name: 'Next'}))
     if (withValidData) {
-        fireEvent.click(screen.getByRole('button', {name: 'Set valid admin details'}))
+        fillAdminDetails()
     }
     fireEvent.click(screen.getByRole('button', {name: 'Next'}))
 }
@@ -77,6 +113,8 @@ describe('NewRequestPage confirmation', () => {
 
         const agreementCheckbox = screen.getByRole('checkbox', {name: 'I agree to the terms above'})
         expect(screen.getByRole('button', {name: 'Finish'})).toBeDisabled()
+        fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
+        expect(submitNewRequestMock).not.toHaveBeenCalled()
 
         fireEvent.click(agreementCheckbox)
         expect(screen.getByRole('button', {name: 'Finish'})).toBeEnabled()
@@ -124,12 +162,114 @@ describe('NewRequestPage confirmation', () => {
         expect(screen.getByRole('button', {name: 'Finish'})).toBeDisabled()
     })
 
-    it('shows a useful error when the draft is incomplete', async () => {
+    it('blocks advancing from the incomplete date step', () => {
         renderConfirmation()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
+        expect(submitNewRequestMock).not.toHaveBeenCalled()
+    })
+
+    it('allows the requirements step to be skipped but requires nonblank administrator details', () => {
+        render(<NewRequestPage user={user}/>)
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid location'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+
+        expect(screen.getByTestId('requirements-step')).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeEnabled()
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+
+        const nextButton = screen.getByRole('button', {name: 'Next'})
+        expect(screen.getByRole('textbox', {name: 'Cost Code'})).toBeRequired()
+        expect(screen.getByRole('textbox', {name: 'Budget Holder Name'})).toBeRequired()
+        expect(screen.getByRole('textbox', {name: 'Budget Holder Email'})).toBeRequired()
+        expect(nextButton).toBeDisabled()
+        expect(screen.getByText('Cost code is required.')).toBeInTheDocument()
+        expect(screen.getByText('Budget holder name is required.')).toBeInTheDocument()
+        expect(screen.getByText('Budget holder email is required.')).toBeInTheDocument()
+
+        fillAdminDetails('  ', '  ', '  ')
+        expect(nextButton).toBeDisabled()
+        expect(submitNewRequestMock).not.toHaveBeenCalled()
+
+        fillAdminDetails()
+        expect(nextButton).toBeEnabled()
+    })
+
+    it('allows retrying after a failed submission', async () => {
+        submitNewRequestMock
+            .mockRejectedValueOnce(new Error('Request failed.'))
+            .mockResolvedValueOnce(undefined)
+
+        renderConfirmation(true)
         fireEvent.click(screen.getByRole('checkbox', {name: 'I agree to the terms above'}))
         fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
 
-        expect(await screen.findByText('Request start date is required.')).toBeInTheDocument()
-        expect(submitNewRequestMock).not.toHaveBeenCalled()
+        expect(await screen.findByText('Request failed.')).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Finish'})).toBeEnabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
+        expect(await screen.findByText('Request submitted.')).toBeInTheDocument()
+        expect(submitNewRequestMock).toHaveBeenCalledTimes(2)
+    })
+})
+
+describe('NewRequestPage date and location validation', () => {
+    it('requires valid ordered dates but allows equal start and end values', () => {
+        render(<NewRequestPage user={user}/>)
+
+        const nextButton = screen.getByRole('button', {name: 'Next'})
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set invalid dates'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set reversed dates'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set equal dates'}))
+        expect(nextButton).toBeEnabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Clear dates'}))
+        expect(nextButton).toBeDisabled()
+    })
+
+    it('keeps Next disabled while the picker reports an error', () => {
+        render(<NewRequestPage user={user}/>)
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        const nextButton = screen.getByRole('button', {name: 'Next'})
+        expect(nextButton).toBeEnabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Report picker error'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Clear picker error'}))
+        expect(nextButton).toBeEnabled()
+    })
+
+    it('requires a building and preserves Back navigation', () => {
+        render(<NewRequestPage user={user}/>)
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+
+        const nextButton = screen.getByRole('button', {name: 'Next'})
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set location without building'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set invalid building'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid location'}))
+        expect(nextButton).toBeEnabled()
+        fireEvent.click(nextButton)
+        expect(screen.getByTestId('requirements-step')).toBeInTheDocument()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Back'}))
+        expect(screen.getByRole('button', {name: 'Set valid location'})).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeEnabled()
     })
 })

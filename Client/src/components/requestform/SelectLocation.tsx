@@ -197,7 +197,8 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             getOptionLabel={building => building.buildingName}
             getOptionKey={building => building.buildingId}
             isOptionEqualToValue={(option, selectedBuilding) => option.buildingId === selectedBuilding.buildingId}
-            renderInput={params => <TextField {...params} label="Building" />}
+            renderInput={params =>
+                <TextField {...params} label="Building" required helperText="Select a building to continue."/>}
         />
     </>;
 }

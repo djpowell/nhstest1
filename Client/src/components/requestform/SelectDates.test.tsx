@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 
-import {cleanup, render, screen} from '@testing-library/react'
+import {cleanup, render, screen, waitFor} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
+import userEvent from '@testing-library/user-event'
 import {LocalizationProvider} from '@mui/x-date-pickers'
 import {AdapterDayjs} from '@mui/x-date-pickers/AdapterDayjs'
+import {useState} from 'react'
 import dayjs from 'dayjs'
 import {afterAll, afterEach, beforeAll, describe, expect, it, vi} from 'vitest'
+import type {RequestDates} from '../../models/spaceRequest.ts'
 import SelectDates from './SelectDates.tsx'
 
 beforeAll(() => {
@@ -26,15 +29,22 @@ const user = {
 }
 
 const renderDuration = (start: string, end: string) => {
+    renderDates(start, end)
+}
+
+const renderDates = (start: string, end: string) => {
+    const onValidationError = vi.fn()
     render(
         <LocalizationProvider dateAdapter={AdapterDayjs}>
             <SelectDates
                 user={user}
                 value={{startDate: dayjs(start), endDate: dayjs(end)}}
                 onChange={() => {}}
+                onValidationError={onValidationError}
             />
         </LocalizationProvider>,
     )
+    return onValidationError
 }
 
 describe('SelectDates duration', () => {
@@ -81,5 +91,52 @@ describe('SelectDates duration', () => {
         renderDuration('2025-03-08T02:30', '2025-03-09T03:00')
 
         expect(screen.getByText('23 hours, 30 minutes')).toBeInTheDocument()
+    })
+
+    it('reports invalid picker values to the page', async () => {
+        const onValidationError = renderDates('invalid', '2025-02-03T12:30')
+
+        await waitFor(() => expect(onValidationError).toHaveBeenCalledWith('startDate', true))
+    })
+
+    it('reports min and max date-time constraint errors to the page', async () => {
+        const onValidationError = renderDates('2025-02-03T12:30', '2025-02-01T10:15')
+
+        await waitFor(() => {
+            expect(onValidationError).toHaveBeenCalledWith('startDate', true)
+            expect(onValidationError).toHaveBeenCalledWith('endDate', true)
+        })
+    })
+
+    it('reports a cleared picker value to the page', async () => {
+        const onChange = vi.fn()
+        const onValidationError = vi.fn()
+        const ControlledDates = () => {
+            const [value, setValue] = useState<RequestDates>({
+                startDate: dayjs('2025-02-01T10:15'),
+                endDate: dayjs('2025-02-01T11:15')
+            })
+
+            return <SelectDates
+                user={user}
+                value={value}
+                onChange={nextValue => {
+                    onChange(nextValue)
+                    setValue(nextValue)
+                }}
+                onValidationError={onValidationError}
+            />
+        }
+        render(
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <ControlledDates/>
+            </LocalizationProvider>,
+        )
+
+        await userEvent.click(screen.getByRole('group', {name: 'Start'}))
+        await userEvent.keyboard('{Control>}a{/Control}{Backspace}')
+
+        await waitFor(() => expect(onChange.mock.lastCall?.[0].startDate).toBeNull())
+        expect(onChange.mock.lastCall?.[0].endDate).toBeNull()
     })
 })

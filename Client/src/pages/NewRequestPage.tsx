@@ -37,6 +37,7 @@ export default function NewRequestPage({user}: {user: User}) {
         startDate: null,
         endDate: null
     })
+    const [datePickerErrors, setDatePickerErrors] = useState({startDate: false, endDate: false})
 
     const [requirements, setRequirements] = useState<Requirements>({
         couchRequired: false,
@@ -66,8 +67,27 @@ export default function NewRequestPage({user}: {user: User}) {
         requirements,
         adminDetails
     }
+
+    const isDateStepValid = requestDates.startDate !== null && requestDates.startDate.isValid() &&
+        requestDates.endDate !== null && requestDates.endDate.isValid() &&
+        !requestDates.endDate.isBefore(requestDates.startDate) &&
+        !datePickerErrors.startDate && !datePickerErrors.endDate
+    const isLocationStepValid = location.buildingId !== null &&
+        Number.isInteger(location.buildingId) && location.buildingId > 0
+    const isAdminStepValid = Boolean(adminDetails.costCode.trim() &&
+        adminDetails.budgetHolderName.trim() && adminDetails.budgetHolderEmail.trim())
+    const isRequestDraftValid = isDateStepValid && isLocationStepValid && isAdminStepValid
+    const isCurrentStepValid = activeStep === 0 ? isDateStepValid :
+        activeStep === 1 ? isLocationStepValid :
+            activeStep === 3 ? isAdminStepValid : true
+
+    const handleDateValidationError = (field: 'startDate' | 'endDate', hasError: boolean) => {
+        setDatePickerErrors(previous => ({...previous, [field]: hasError}))
+    }
     
     const handleNext = () => {
+        if (activeStep !== steps.length - 1 && !isCurrentStepValid) return
+
         if (activeStep === steps.length - 1) {
             handleFinish()
         } else {
@@ -76,6 +96,8 @@ export default function NewRequestPage({user}: {user: User}) {
     };
 
     const handleFinish = async () => {
+        if (!agreementAccepted || !isRequestDraftValid || isSubmitting || submissionComplete) return
+
         setSubmissionError(null)
         setSubmissionComplete(false)
         setIsSubmitting(true)
@@ -111,7 +133,8 @@ export default function NewRequestPage({user}: {user: User}) {
             {activeStep === 0 &&
                 <SelectDates user={user}
                              value={requestDates}
-                             onChange={(v) => setRequestDates(v)}/>
+                             onChange={(v) => setRequestDates(v)}
+                             onValidationError={handleDateValidationError}/>
             }
 
             {/* Location */}
@@ -149,8 +172,9 @@ export default function NewRequestPage({user}: {user: User}) {
             <Button
                 variant="contained"
                 onClick={handleNext}
-                // TODO move the agreement check into the form validation check
-                disabled={isSubmitting || submissionComplete || (activeStep === steps.length - 1 && !agreementAccepted)}
+                disabled={isSubmitting || submissionComplete ||
+                    (activeStep === steps.length - 1 ? !agreementAccepted || !isRequestDraftValid :
+                        !isCurrentStepValid)}
                 sx={{ml: 1}} // left margin
             >
                 {isSubmitting ? 'Submitting…' : activeStep === steps.length - 1 ? 'Finish' : 'Next'}
