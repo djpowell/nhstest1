@@ -35,6 +35,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                     <TextField label="Budget Holder Email"
                                type="email"
                                required
+                               helperText="Enter an email address such as name@example.com."
                                value={value.budgetHolderEmail}
                                onChange={event => onChange({...value, budgetHolderEmail: event.target.value})}/>
                 </TableCell>

@@ -214,7 +214,11 @@ describe('NewRequestPage confirmation', () => {
         expect(screen.getByRole('textbox', {name: 'Budget Holder Email'})).not.toHaveAttribute('aria-invalid', 'true')
         expect(submitNewRequestMock).not.toHaveBeenCalled()
 
-        fillAdminDetails()
+        fillAdminDetails('CC-123', 'Budget Holder', 'not-an-email')
+        expect(nextButton).toBeDisabled()
+        expect(screen.getByRole('textbox', {name: 'Budget Holder Email'})).not.toHaveAttribute('aria-invalid', 'true')
+
+        fillAdminDetails('CC-123', 'Budget Holder', ' holder@example.com ')
         expect(nextButton).toBeEnabled()
     })
 

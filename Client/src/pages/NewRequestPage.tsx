@@ -11,7 +11,7 @@ import SelectRequirements from "../components/requestform/SelectRequirements.tsx
 import SelectAdmin from "../components/requestform/SelectAdmin.tsx";
 import ConfirmRequest from "../components/requestform/ConfirmRequest.tsx";
 import {submitNewRequest} from "../api/request.ts";
-import {toNewSpaceRequest, type StructuredRequestDraft} from "../models/spaceRequest.ts";
+import {isValidEmailAddress, toNewSpaceRequest, type StructuredRequestDraft} from "../models/spaceRequest.ts";
 import type {AdminDetails, Location, RequestDates, Requirements} from "../models/spaceRequest.ts";
 
 const steps = [
@@ -75,7 +75,7 @@ export default function NewRequestPage({user}: {user: User}) {
     const isLocationStepValid = location.buildingId !== null &&
         Number.isInteger(location.buildingId) && location.buildingId > 0
     const isAdminStepValid = Boolean(adminDetails.costCode.trim() &&
-        adminDetails.budgetHolderName.trim() && adminDetails.budgetHolderEmail.trim())
+        adminDetails.budgetHolderName.trim() && isValidEmailAddress(adminDetails.budgetHolderEmail))
     const isRequestDraftValid = isDateStepValid && isLocationStepValid && isAdminStepValid
     const isCurrentStepValid = activeStep === 0 ? isDateStepValid :
         activeStep === 1 ? isLocationStepValid :

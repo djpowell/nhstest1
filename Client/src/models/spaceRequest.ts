@@ -66,6 +66,10 @@ export interface AdminDetails {
     budgetHolderEmail: string
 }
 
+export function isValidEmailAddress(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
+
 export interface StructuredRequestDraft {
     user: User
     requestDates: RequestDates
@@ -251,12 +255,14 @@ export function toNewSpaceRequest(draft: StructuredRequestDraft): NewSpaceReques
 
     if (!draft.adminDetails.costCode.trim()) throw new Error('Cost code is required.')
     if (!draft.adminDetails.budgetHolderName.trim()) throw new Error('Budget holder name is required.')
-    if (!draft.adminDetails.budgetHolderEmail.trim()) throw new Error('Budget holder email is required.')
+    const budgetHolderEmail = draft.adminDetails.budgetHolderEmail.trim()
+    if (!budgetHolderEmail) throw new Error('Budget holder email is required.')
+    if (!isValidEmailAddress(budgetHolderEmail)) throw new Error('Budget holder email must be valid.')
 
     return {
         costCode: draft.adminDetails.costCode,
         budgetHolderName: draft.adminDetails.budgetHolderName,
-        budgetHolderEmail: draft.adminDetails.budgetHolderEmail,
+        budgetHolderEmail,
         buildingId,
         requestedStartTime: toLocalDateString(startDate, 'Request start date'),
         requestedEndTime: toLocalDateString(endDate, 'Request end date'),

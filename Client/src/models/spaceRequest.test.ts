@@ -194,4 +194,17 @@ describe('space request mappings', () => {
         expect(() => toNewSpaceRequest({...draft, adminDetails: {...draft.adminDetails, budgetHolderEmail: '  '}}))
             .toThrow('Budget holder email is required.')
     })
+
+    it('requires a minimally valid budget holder email and serializes it trimmed', () => {
+        for (const budgetHolderEmail of ['invalid', 'holder@localhost', '@example.com', 'holder@example.']) {
+            expect(() => toNewSpaceRequest({...draft, adminDetails: {...draft.adminDetails, budgetHolderEmail}}))
+                .toThrow('Budget holder email must be valid.')
+        }
+
+        const payload = toNewSpaceRequest({
+            ...draft,
+            adminDetails: {...draft.adminDetails, budgetHolderEmail: ' holder@example.com '}
+        })
+        expect(payload.budgetHolderEmail).toBe('holder@example.com')
+    })
 })
