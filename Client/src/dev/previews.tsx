@@ -128,7 +128,8 @@ const ComponentPreviews = () => {
                              onChange={value => {
                                  console.log(value);
                                  setRequestDates(value);
-                             }}/>
+                             }}
+                             onValidationError={() => {}}/>
             </ComponentPreview>
             <ComponentPreview path="/RequestDetailsTable">
                 <RequestDetailsTable request={request} forApproval={true}/>
