@@ -1,11 +1,11 @@
-import type {SpaceRequest} from "./request.ts";
+import type { SpaceRequestDetails } from './request.ts'
 
-export async function fetchRequests(signal?: AbortSignal): Promise<SpaceRequest[]> {
+export async function fetchRequests(signal?: AbortSignal): Promise<SpaceRequestDetails[]> {
     const response = await fetch('/api/requests', { signal })
 
     if (!response.ok) {
         throw new Error(`Failed to fetch requests: ${response.status} ${response.statusText}`)
     }
 
-    return response.json() as Promise<SpaceRequest[]>
+    return response.json() as Promise<SpaceRequestDetails[]>
 }

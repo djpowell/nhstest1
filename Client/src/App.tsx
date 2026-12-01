@@ -7,19 +7,21 @@ import RequestsPage from './pages/RequestsPage'
 import NewRequestPage from './pages/NewRequestPage'
 import RequestDetailsPage from './pages/RequestDetailsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import { SessionProvider } from './auth/SessionContext'
 
 export default function App() {
     return (
-        <Routes>
-            <Route element={<AppLayout />}>
-                <Route index element={<LaunchPage />} />
-                <Route path="login" element={<LoginPage />} />
-                <Route path="requests" element={<RequestsPage />} />
-                {/* TODO apply AuthenticateRoute elsewhere, or move it up */}
-                <Route path="requests/new" element={<AuthenticatedRoute>{user => <NewRequestPage user={user} />}</AuthenticatedRoute>} />
-                <Route path="requests/:requestId" element={<RequestDetailsPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-            </Route>
-        </Routes>
+        <SessionProvider>
+            <Routes>
+                <Route element={<AppLayout />}>
+                    <Route index element={<LaunchPage />} />
+                    <Route path="login" element={<LoginPage />} />
+                    <Route path="requests" element={<AuthenticatedRoute>{() => <RequestsPage />}</AuthenticatedRoute>} />
+                    <Route path="requests/new" element={<AuthenticatedRoute>{user => <NewRequestPage user={user} />}</AuthenticatedRoute>} />
+                    <Route path="requests/:requestId" element={<AuthenticatedRoute>{() => <RequestDetailsPage />}</AuthenticatedRoute>} />
+                    <Route path="*" element={<NotFoundPage />} />
+                </Route>
+            </Routes>
+        </SessionProvider>
     )
 }
