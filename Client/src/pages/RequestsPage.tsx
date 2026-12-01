@@ -1,0 +1,77 @@
+﻿import {useEffect, useState} from 'react'
+import {Button, 
+    Table,
+    TableBody,
+    TableCell,
+    TableContainer,
+    TableHead,
+    TableRow,
+    Typography
+} from '@mui/material'
+import {fetchRequests} from '../api/requests'
+import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
+import {Link} from 'react-router'
+
+// TODO have a separate type for the minimal details shown on the requests list
+
+function RequestTable({requests}: {requests: StructuredRequestDetails[]}) {
+    return <TableContainer>
+        <Table>
+            <TableHead>
+                <TableRow>
+                    <TableCell>Requested From</TableCell>
+                    <TableCell>Requested To</TableCell>
+                    <TableCell></TableCell>
+                </TableRow>
+            </TableHead>
+            <TableBody>
+                {requests.map(request => (
+                    <TableRow key={request.spaceRequestId}>
+                        <TableCell>{request.adminDetails.costCode}</TableCell>
+                        <TableCell>{request.user.userId}</TableCell>
+                        <TableCell>
+                            <Button variant="contained" component={Link} to={`/requests/${request.spaceRequestId}`}>View</Button>
+                        </TableCell>
+                    </TableRow>))
+                }
+            </TableBody>
+        </Table>
+    </TableContainer>;
+}
+
+export default function RequestsPage() {
+    const [requests, setRequests] = useState<StructuredRequestDetails[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState<string | null>(null)
+
+    useEffect(() => {
+        const controller = new AbortController()
+
+        fetchRequests(controller.signal)
+            .then(data => {
+                if (!controller.signal.aborted) setRequests(data)
+            })
+            .catch(err => {
+                if (!controller.signal.aborted) {
+                    setError(err instanceof Error ? err.message : 'Failed to load requests')
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false)
+            })
+
+        return () => controller.abort()
+    }, [])
+
+    return (
+        <>
+            <Typography component="h1" variant="h4">Requests</Typography>
+            {loading &&
+                <Typography>Loading...</Typography>}
+            {error &&
+                <Typography color="error">{error}</Typography>}
+            {!loading && !error &&
+                <RequestTable requests={requests} />}
+        </>
+    )
+}

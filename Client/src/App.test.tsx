@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+
+import {cleanup, fireEvent, render, screen} from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {MemoryRouter} from 'react-router'
+import type {ReactNode} from 'react'
+import dayjs from 'dayjs'
+import {useSession} from './auth/SessionContext'
+import type {Location, RequestDates} from './models/spaceRequest'
+import App from './App'
+
+vi.mock('./auth/SessionContext', () => ({
+    SessionProvider: ({children}: {children: ReactNode}) => children,
+    useSession: vi.fn()
+}))
+vi.mock('./api/request.ts', () => ({submitNewRequest: vi.fn()}))
+vi.mock('./components/requestform/SelectDates.tsx', () => ({
+    default: ({onChange, onValidationError}: {
+        onChange: (value: RequestDates) => void
+        onValidationError?: (field: 'startDate' | 'endDate', hasError: boolean) => void
+    }) => <>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T09:30:00'),
+            endDate: dayjs('2025-02-01T10:30:00')
+        })}>Set valid dates</button>
+        <button onClick={() => onValidationError?.('endDate', true)}>Report picker error</button>
+    </>
+}))
+vi.mock('./components/requestform/SelectLocation.tsx', () => ({
+    default: ({onChange}: {onChange: (value: Location) => void}) => <button onClick={() => onChange({
+        regionId: 3,
+        regionName: 'North Region',
+        siteId: 4,
+        siteName: 'North Site',
+        buildingId: 5,
+        buildingName: 'Building 5'
+    })}>Set valid location</button>
+}))
+vi.mock('./components/requestform/SelectRequirements.tsx', () => ({
+    default: () => <div>Select requirements</div>
+}))
+
+const user = {
+    userId: 1,
+    name: 'Test User',
+    role: 'Requester',
+    roleId: 1,
+    email: 'test@example.com',
+}
+
+const useSessionMock = vi.mocked(useSession)
+
+beforeEach(() => {
+    useSessionMock.mockReturnValue({
+        session: {status: 'signedIn', user},
+        signIn: vi.fn(async () => user),
+        signOut: vi.fn(async () => undefined),
+    })
+})
+
+afterEach(() => {
+    cleanup()
+    vi.clearAllMocks()
+})
+
+describe('new request navigation', () => {
+    it('denies the old User role access to the direct URL', () => {
+        useSessionMock.mockReturnValue({
+            session: {status: 'signedIn', user: {...user, role: 'User'}},
+            signIn: vi.fn(async () => user),
+            signOut: vi.fn(async () => undefined),
+        })
+
+        render(<MemoryRouter initialEntries={['/requests/new']}><App /></MemoryRouter>)
+
+        expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.getByText('Only requesters can create a new request.')).toBeInTheDocument()
+    })
+    it('does not show the link or form to administrators visiting the direct URL', () => {
+        useSessionMock.mockReturnValue({
+            session: {status: 'signedIn', user: {...user, role: 'Administrator'}},
+            signIn: vi.fn(async () => user),
+            signOut: vi.fn(async () => undefined),
+        })
+
+        render(<MemoryRouter initialEntries={['/requests/new']}><App /></MemoryRouter>)
+
+        expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.queryByRole('button', {name: 'Set valid dates'})).not.toBeInTheDocument()
+        expect(screen.getByText('Only requesters can create a new request.')).toBeInTheDocument()
+    })
+
+    it('restarts the form when New request is clicked during the flow', () => {
+        render(
+            <MemoryRouter initialEntries={['/requests/new']}>
+                <App />
+            </MemoryRouter>
+        )
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        expect(screen.getByRole('button', {name: 'Next'})).toBeEnabled()
+
+        fireEvent.click(screen.getByRole('link', {name: 'New request'}))
+
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Report picker error'}))
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('link', {name: 'New request'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        expect(screen.getByRole('button', {name: 'Next'})).toBeEnabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid location'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        expect(screen.getByText('Select requirements')).toBeInTheDocument()
+
+        fireEvent.click(screen.getByRole('link', {name: 'New request'}))
+
+        expect(screen.getByRole('button', {name: 'Set valid dates'})).toBeInTheDocument()
+        expect(screen.queryByText('Select requirements')).not.toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        expect(screen.getByRole('button', {name: 'Set valid location'})).toBeInTheDocument()
+        expect(screen.getByRole('button', {name: 'Next'})).toBeDisabled()
+    })
+})

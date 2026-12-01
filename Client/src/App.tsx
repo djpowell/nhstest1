@@ -1,21 +1,36 @@
-import { useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router'
+import { Alert } from '@mui/material'
+import AuthenticatedRoute from './components/AuthenticatedRoute'
+import AppLayout from './components/AppLayout'
+import LaunchPage from './pages/LaunchPage'
+import LoginPage from './pages/LoginPage'
+import RequestsPage from './pages/RequestsPage'
+import NewRequestPage from './pages/NewRequestPage'
+import RequestDetailsPage from './pages/RequestDetailsPage'
+import NotFoundPage from './pages/NotFoundPage'
+import { SessionProvider } from './auth/SessionContext'
+
+function NewRequestRoute() {
+    const location = useLocation()
+
+    return <AuthenticatedRoute>{user => user.role === 'Requester'
+        ? <NewRequestPage key={location.key} user={user} />
+        : <Alert severity="error">Only requesters can create a new request.</Alert>}</AuthenticatedRoute>
+}
 
 export default function App() {
-  const [status, setStatus] = useState('Loading...')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/status', { signal: controller.signal })
-        .then(response => {
-          if (!response.ok) throw new Error('API request failed')
-          return response.json() as Promise<{ message: string }>
-        })
-        .then(data => setStatus(data.message))
-        .catch(() => {
-          if (!controller.signal.aborted) setStatus('Unable to reach the API.')
-        })
-    return () => controller.abort()
-  }, [])
-
-  return <main><h1>Starter app</h1><p>{status}</p></main>
+    return (
+        <SessionProvider>
+            <Routes>
+                <Route element={<AppLayout />}>
+                    <Route index element={<LaunchPage />} />
+                    <Route path="login" element={<LoginPage />} />
+                    <Route path="requests" element={<AuthenticatedRoute>{() => <RequestsPage />}</AuthenticatedRoute>} />
+                    <Route path="requests/new" element={<NewRequestRoute />} />
+                    <Route path="requests/:requestId" element={<AuthenticatedRoute>{user => <RequestDetailsPage user={user} />}</AuthenticatedRoute>} />
+                    <Route path="*" element={<NotFoundPage />} />
+                </Route>
+            </Routes>
+        </SessionProvider>
+    )
 }
