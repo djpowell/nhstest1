@@ -3,6 +3,7 @@ import {Button, Typography} from '@mui/material'
 import {Link, useParams} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError, type RequestDecision} from '../api/request.ts'
 import type {User} from '../api/user.ts'
+import BottomActionBar from '../components/BottomActionBar.tsx'
 import RequestDetailsTable from '../components/RequestDetailsTable.tsx'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 
@@ -88,8 +89,8 @@ export default function RequestDetailsPage({user}: {user: User}) {
             {isLoading && <Typography>Loading...</Typography>}
             {error && <Typography role="alert" color="error">{error}</Typography>}
             {decisionError && <Typography role="alert" color="error">{decisionError}</Typography>}
-            {currentRequest && <>
-                <RequestDetailsTable request={currentRequest} forApproval={true}/>
+            {currentRequest && <RequestDetailsTable request={currentRequest} forApproval={true}/>}
+            <BottomActionBar>
                 {canDecide && <>
                     <Button
                         variant="contained"
@@ -102,8 +103,8 @@ export default function RequestDetailsPage({user}: {user: User}) {
                         onClick={() => void handleDecision('reject')}
                     >Reject</Button>
                 </>}
-            </>}
-            <Button component={Link} to="/requests" variant="contained">Return to requests</Button>
+                <Button component={Link} to="/requests" variant="contained">Return to requests</Button>
+            </BottomActionBar>
         </>
     )
 }
