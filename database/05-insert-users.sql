@@ -1,6 +1,6 @@
 ﻿INSERT INTO ef.Users (RoleId, Name, Email, Password)
 VALUES (1, N'Pat Jones', N'pat.jones@example.nhs.uk',
-        N'AQAAAAIAAYagAAAAEJ3bD3CMJ8oqGIeRY8rD7bGga3T4WYntWIf4oZeN2/SHxup8pfKRJU+qQ6N2880/bA==');
+        N'AQAAAAIAAYagAAAAENuR4hiIlgQqpZ5V+wkHEfO0lZJa7s0w8DkKKMAEztSHdNmzyPEdV449x9C+FtMO2Q==');
 
 INSERT INTO ef.Users (RoleId, Name, Email, Password)
 VALUES (1, N'Aman Singh', N'aman.singh@example.nhs.uk',
