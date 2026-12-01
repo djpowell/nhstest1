@@ -1,10 +1,7 @@
 ﻿import {Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
+import type {AdminDetails} from "../../models/spaceRequest.ts";
 
-export interface AdminDetails {
-    costCode: string
-    budgetHolderName: string
-    budgetHolderEmail: string
-}
+export type {AdminDetails} from "../../models/spaceRequest.ts";
 
 interface SelectAdminProps {
     value: AdminDetails

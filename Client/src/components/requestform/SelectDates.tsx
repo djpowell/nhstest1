@@ -1,12 +1,10 @@
-import type {Dayjs} from "dayjs";
 import {Table, TableBody, TableCell, TableRow} from "@mui/material";
-import {DatePicker} from "@mui/x-date-pickers";
+import {DateTimePicker} from "@mui/x-date-pickers";
 import type {User} from "../../api/user.ts";
+import type {RequestDates} from "../../models/spaceRequest.ts";
+import TimeDuration from "../util/TimeDuration.tsx";
 
-export interface RequestDates {
-    startDate: Dayjs | null
-    endDate: Dayjs | null
-}
+export type {RequestDates} from "../../models/spaceRequest.ts";
 
 interface SelectDatesProps {
     user: User
@@ -37,23 +35,32 @@ export default function SelectDates({user, value, onChange}: SelectDatesProps) {
             <TableRow>
                 <TableCell component="th">Request Start Date</TableCell>
                 <TableCell component="td">
-                    <DatePicker
-                        label="Start Date"
+                    <DateTimePicker
+                        label="Start"
                         value={value.startDate}
-                        maxDate={value.endDate?.isValid() ? value.endDate : undefined}
-                        onChange={v => onChange({...value, startDate: v})}
+                        maxDateTime={value.endDate?.isValid() ? value.endDate : undefined}
+                        // it is assumed that most requests will be for a single day,
+                        // so when the start date is changed, we update the end date to
+                        // be the same date as the start
+                        onChange={v => onChange({...value, startDate: v, endDate: v})}
                     />
                 </TableCell>
             </TableRow>
             <TableRow>
                 <TableCell component="th">Request End Date</TableCell>
                 <TableCell component="td">
-                    <DatePicker
-                        label="End Date"
+                    <DateTimePicker
+                        label="End"
                         value={value.endDate}
-                        minDate={value.startDate?.isValid() ? value.startDate : undefined}
+                        minDateTime={value.startDate?.isValid() ? value.startDate : undefined}
                         onChange={v => onChange({...value, endDate: v})}
                     />
+                </TableCell>
+            </TableRow>
+            <TableRow>
+                <TableCell component="th">Duration</TableCell>
+                <TableCell component="td">
+                    <TimeDuration startDate={value.startDate} endDate={value.endDate}/>
                 </TableCell>
             </TableRow>
         </TableBody>

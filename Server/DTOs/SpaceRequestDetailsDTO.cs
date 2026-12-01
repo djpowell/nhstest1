@@ -25,5 +25,5 @@ public class SpaceRequestDetailsDto
     public string Email { get; set; }
     public int RoleId { get; set; }
     public string RoleCaption { get; set; }
-    public string AdditionalRequirements { get; set; }
+    public string? AdditionalRequirements { get; set; }
 }

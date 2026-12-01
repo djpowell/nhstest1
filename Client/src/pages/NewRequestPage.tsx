@@ -4,13 +4,14 @@
 
 import {useState} from "react";
 import {type User} from "../api/user.ts";
-import dayjs from 'dayjs';
-import SelectDates, {type RequestDates} from "../components/requestform/SelectDates.tsx";
-import SelectLocation, {type Location} from "../components/requestform/SelectLocation.tsx";
-import SelectRequirements, {type Requirements} from "../components/requestform/SelectRequirements.tsx";
-import SelectAdmin, {type AdminDetails} from "../components/requestform/SelectAdmin.tsx";
+import SelectDates from "../components/requestform/SelectDates.tsx";
+import SelectLocation from "../components/requestform/SelectLocation.tsx";
+import SelectRequirements from "../components/requestform/SelectRequirements.tsx";
+import SelectAdmin from "../components/requestform/SelectAdmin.tsx";
 import ConfirmRequest from "../components/requestform/ConfirmRequest.tsx";
-import {type NewSpaceRequest, submitNewRequest} from "../api/request.ts";
+import {submitNewRequest} from "../api/request.ts";
+import {toNewSpaceRequest, type StructuredRequestDraft} from "../models/spaceRequest.ts";
+import type {AdminDetails, Location, RequestDates, Requirements} from "../models/spaceRequest.ts";
 
 const steps = [
     "Select Dates",
@@ -30,6 +31,7 @@ export default function NewRequestPage({user}: {user: User}) {
     const [submissionError, setSubmissionError] = useState<string | null>(null)
     const [submissionComplete, setSubmissionComplete] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [agreementAccepted, setAgreementAccepted] = useState(false)
 
     const [requestDates, setRequestDates] = useState<RequestDates>({
         startDate: null,
@@ -57,21 +59,12 @@ export default function NewRequestPage({user}: {user: User}) {
         buildingName: null
     });
 
-    // TODO store confirmation checkbox state too
-    
-    const toNewSpaceRequest = () : NewSpaceRequest => {
-        const ret : NewSpaceRequest = {
-            additionalRequirements: requirements.additionalRequirements,
-            budgetHolderEmail: adminDetails.budgetHolderEmail,
-            budgetHolderName: adminDetails.budgetHolderName,
-            buildingId: location.buildingId || 0, // TODO validate
-            costCode: adminDetails.costCode,
-            couchRequired: requirements.couchRequired,
-            requestedEndTime: dayjs(requestDates.endDate).format(), // TODO is there a way to automatically handle dates from json
-            requestedStartTime: dayjs(requestDates.startDate).format(),
-            sinkRequired: requirements.sinkRequired,
-        }
-        return ret;
+    const draft: StructuredRequestDraft = {
+        user,
+        requestDates,
+        location,
+        requirements,
+        adminDetails
     }
     
     const handleNext = () => {
@@ -87,7 +80,7 @@ export default function NewRequestPage({user}: {user: User}) {
         setSubmissionComplete(false)
         setIsSubmitting(true)
         try {
-            await submitNewRequest(toNewSpaceRequest())
+            await submitNewRequest(toNewSpaceRequest(draft))
             setSubmissionComplete(true)
         } catch (error) {
             setSubmissionError(error instanceof Error ? error.message : 'Failed to submit request.')
@@ -138,7 +131,11 @@ export default function NewRequestPage({user}: {user: User}) {
             }
 
             {activeStep === 4 &&
-                <ConfirmRequest agreementText={agreementText} />
+                <ConfirmRequest agreementText={agreementText}
+                                agreementAccepted={agreementAccepted}
+                                onAgreementChange={setAgreementAccepted}
+                                draft={draft}
+                />
             }
 
             {submissionError && <Alert severity="error">{submissionError}</Alert>}
@@ -152,8 +149,9 @@ export default function NewRequestPage({user}: {user: User}) {
             <Button
                 variant="contained"
                 onClick={handleNext}
-                disabled={isSubmitting || submissionComplete}
-                sx={{ml: 1}} // TODO what is ml?
+                // TODO move the agreement check into the form validation check
+                disabled={isSubmitting || submissionComplete || (activeStep === steps.length - 1 && !agreementAccepted)}
+                sx={{ml: 1}} // left margin
             >
                 {isSubmitting ? 'Submitting…' : activeStep === steps.length - 1 ? 'Finish' : 'Next'}
             </Button>

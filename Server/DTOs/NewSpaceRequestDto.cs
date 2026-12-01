@@ -18,6 +18,6 @@ public class NewSpaceRequestDto
 
     public bool CouchRequired { get; set; }
 
-    public string AdditionalRequirements { get; set; }
+    public string? AdditionalRequirements { get; set; }
 
 }

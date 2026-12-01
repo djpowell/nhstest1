@@ -3,15 +3,9 @@ import {useEffect, useState} from "react";
 import {fetchBuildings, type Building} from "../../api/buildings.ts";
 import {fetchRegions, type Region} from "../../api/regions.ts";
 import {fetchSites, type Site} from "../../api/sites.ts";
+import type {Location} from "../../models/spaceRequest.ts";
 
-export interface Location {
-    regionId: number | null;
-    regionName: string | null;
-    siteId: number | null;
-    siteName: string | null;
-    buildingId: number | null;
-    buildingName: string | null;
-}
+export type {Location} from "../../models/spaceRequest.ts";
 
 interface SelectLocationProps {
     value: Location;

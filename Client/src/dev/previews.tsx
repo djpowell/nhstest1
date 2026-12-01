@@ -5,14 +5,17 @@ import LaunchPage from "../pages/LaunchPage.tsx";
 import LoginPage from "../pages/LoginPage.tsx";
 import NewRequestPage from "../pages/NewRequestPage.tsx";
 import NotFoundPage from "../pages/NotFoundPage.tsx";
-import RequestDetailsPage, {RequestDetailsTable} from "../pages/RequestDetailsPage.tsx";
+import RequestDetailsPage from "../pages/RequestDetailsPage.tsx";
+import RequestDetailsTable from "../components/RequestDetailsTable.tsx";
 import ConfirmRequest from "../components/requestform/ConfirmRequest.tsx";
 import SelectAdmin from "../components/requestform/SelectAdmin.tsx";
 import {useState} from "react";
-import SelectDates, {type RequestDates} from "../components/requestform/SelectDates.tsx";
+import SelectDates from "../components/requestform/SelectDates.tsx";
+import type {RequestDates} from "../models/spaceRequest.ts";
 import type {User} from "../api/user.ts";
 import {MemoryRouter, Route, Routes} from "react-router";
 import type {SpaceRequestDetails} from "../api/request.ts";
+import {fromSpaceRequestDetails, type StructuredRequestDraft} from "../models/spaceRequest.ts";
 
 const ComponentPreviews = () => {
     
@@ -26,15 +29,17 @@ const ComponentPreviews = () => {
         startDate: null,
         endDate: null
     });
+
+    const [agreementAccepted, setAgreementAccepted] = useState(false);
     
-    const [user, setUser] = useState<User>({
+    const user: User = {
         userId: 1,
         userName: "Preview User",
         role: "admin",
         email: "preview@example.com"
-    })
+    }
     
-    const request: SpaceRequestDetails = {
+    const requestJson: SpaceRequestDetails = {
         spaceRequestId: 101,
         buildingId: 12,
         buildingName: "Riverside House",
@@ -60,6 +65,25 @@ const ComponentPreviews = () => {
         roleCaption: "Admin",
         additionalRequirements: "Please provide a quiet room near the main entrance."
     };
+    const request = fromSpaceRequestDetails(requestJson)
+    const draft: StructuredRequestDraft = {
+        user,
+        requestDates,
+        location: {
+            regionId: 1,
+            regionName: "South East",
+            siteId: 3,
+            siteName: "London Campus",
+            buildingId: 12,
+            buildingName: "Riverside House"
+        },
+        requirements: {
+            couchRequired: true,
+            sinkRequired: false,
+            additionalRequirements: "Please provide a quiet room near the main entrance."
+        },
+        adminDetails: admin
+    }
 
     return (
         <Previews palette={<PaletteTree/>}>
@@ -86,13 +110,16 @@ const ComponentPreviews = () => {
                 </MemoryRouter>
             </ComponentPreview>
             <ComponentPreview path="/ConfirmRequest">
-                <ConfirmRequest agreementText={"Lorem ipsum"}/>
+                <ConfirmRequest agreementText={"Lorem ipsum"}
+                                agreementAccepted={agreementAccepted}
+                                onAgreementChange={setAgreementAccepted}
+                                draft={draft}/>
             </ComponentPreview>
             <ComponentPreview path="/SelectAdmin">
                 <SelectAdmin value={admin}
                              onChange={value => {
                                  console.log(value);
-                                 setAdmin(prevState => (value));
+                                 setAdmin(value);
                              }}/>
             </ComponentPreview>
             <ComponentPreview path="/SelectDates">
@@ -100,11 +127,11 @@ const ComponentPreviews = () => {
                              value={requestDates}
                              onChange={value => {
                                  console.log(value);
-                                 setRequestDates(prevState => (value));
+                                 setRequestDates(value);
                              }}/>
             </ComponentPreview>
             <ComponentPreview path="/RequestDetailsTable">
-                <RequestDetailsTable request={request} />
+                <RequestDetailsTable request={request} forApproval={true}/>
             </ComponentPreview>
             <ComponentPreview path="/RequestDetailsPage">
                 <RequestDetailsPage/>

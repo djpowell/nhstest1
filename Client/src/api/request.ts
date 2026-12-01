@@ -1,70 +1,22 @@
 import { apiFetch } from './apiClient'
+import {
+    fromSpaceRequestDetails,
+    type NewSpaceRequest,
+    type SpaceRequestDetails,
+    type StructuredRequestDetails
+} from '../models/spaceRequest.ts'
 
-// TODO replace with interface like fetch dto
-// export interface SpaceRequest {
-//     spaceRequestId: number
-//     requesterUserId: number
-//     costCode: string
-//     budgetHolderName: string
-//     budgetHolderEmail: string
-//     buildingId: number
-//     requestedStartTime: string
-//     requestedEndTime: string
-//     sinkRequired: boolean
-//     couchRequired: boolean
-//     statusId: number
-//     requestCreatedTime: string | null // TODO not null for fetchRequest, null for createRequest
-//     requestApprovedTime: string | null
-//     additionalRequirements: string | null
-// }
+export type {NewSpaceRequest, SpaceRequestDetails} from '../models/spaceRequest.ts'
 
-export interface SpaceRequestDetails {
-    spaceRequestId: number
-    buildingId: number
-    buildingName: string
-    siteId: number
-    siteName: string
-    regionId: number
-    regionName: string
-    statusId: number
-    statusCaption: string
-    budgetHolderEmail: string
-    budgetHolderName: string
-    costCode: string
-    couchRequired: boolean
-    sinkRequired: boolean
-    requestApprovedTime: string | null  // TODO dates
-    requestCreatedTime: string  // TODO dates
-    requestedStartTime: string  // TODO dates
-    requestedEndTime: string  // TODO dates
-    userId: number
-    name: string
-    email: string
-    roleId: number
-    roleCaption: string
-    additionalRequirements: string
-}
-
-export interface NewSpaceRequest {
-    costCode: string
-    budgetHolderName: string
-    budgetHolderEmail: string
-    buildingId: number
-    requestedStartTime: string
-    requestedEndTime: string
-    sinkRequired: boolean
-    couchRequired: boolean
-    additionalRequirements: string | null // TODO is allowing null for these fields useful?
-}
-
-export async function fetchRequest(requestId: string, signal?: AbortSignal): Promise<SpaceRequestDetails> {
+export async function fetchRequest(requestId: string, signal?: AbortSignal): Promise<StructuredRequestDetails> {
     const response = await apiFetch('/api/requests/' + requestId, { signal })
 
     if (!response.ok) {
         throw new Error(`Failed to fetch request: ${response.status} ${response.statusText}`)
     }
 
-    return response.json() as Promise<SpaceRequestDetails>
+    const json = await response.json() as SpaceRequestDetails
+    return fromSpaceRequestDetails(json)
 }
 
 // TODO maybe return the created space request id?

@@ -9,11 +9,11 @@ import {Button,
     Typography
 } from '@mui/material'
 import {fetchRequests} from '../api/requests'
-import type {SpaceRequestDetails} from "../api/request.ts";
+import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 
 // TODO have a separate type for the minimal details shown on the requests list
 
-function RequestTable({requests}: {requests: SpaceRequestDetails[]}) {
+function RequestTable({requests}: {requests: StructuredRequestDetails[]}) {
     return <TableContainer>
         <Table>
             <TableHead>
@@ -26,8 +26,8 @@ function RequestTable({requests}: {requests: SpaceRequestDetails[]}) {
             <TableBody>
                 {requests.map(request => (
                     <TableRow key={request.spaceRequestId}>
-                        <TableCell>{request.costCode}</TableCell>
-                        <TableCell>{request.userId}</TableCell>
+                        <TableCell>{request.adminDetails.costCode}</TableCell>
+                        <TableCell>{request.user.userId}</TableCell>
                         <TableCell>
                             <Button variant="contained">Edit</Button>
                         </TableCell>
@@ -39,7 +39,7 @@ function RequestTable({requests}: {requests: SpaceRequestDetails[]}) {
 }
 
 export default function RequestsPage() {
-    const [requests, setRequests] = useState<SpaceRequestDetails[]>([])
+    const [requests, setRequests] = useState<StructuredRequestDetails[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
 

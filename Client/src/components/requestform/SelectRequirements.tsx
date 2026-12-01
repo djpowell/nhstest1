@@ -1,10 +1,7 @@
 ﻿import {Checkbox, FormControlLabel, Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
+import type {Requirements} from "../../models/spaceRequest.ts";
 
-export interface Requirements {
-    couchRequired: boolean
-    sinkRequired: boolean
-    additionalRequirements: string | null
-}
+export type {Requirements} from "../../models/spaceRequest.ts";
 
 interface SelectRequirementsProps {
     value: Requirements

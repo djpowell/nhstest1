@@ -1,18 +1,79 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fetchRequests } from './requests'
+import type {SpaceRequestDetails} from '../models/spaceRequest.ts'
+
+const request: SpaceRequestDetails = {
+    spaceRequestId: 1,
+    buildingId: 5,
+    buildingName: 'Building 5',
+    siteId: 4,
+    siteName: 'North Site',
+    regionId: 3,
+    regionName: 'North Region',
+    statusId: 2,
+    statusCaption: 'Approved',
+    budgetHolderEmail: 'holder@example.com',
+    budgetHolderName: 'Budget Holder',
+    costCode: 'CC-123',
+    couchRequired: true,
+    sinkRequired: false,
+    requestApprovedTime: '2025-01-03T04:05:06.1234567+02:00',
+    requestCreatedTime: '2025-01-01T10:11:12.9876543Z',
+    requestedStartTime: '2025-02-01T09:30:00.0012345',
+    requestedEndTime: '2025-02-01T10:45:00.9999999-05:00',
+    userId: 8,
+    name: 'Requester',
+    email: 'requester@example.com',
+    roleId: 6,
+    roleCaption: 'Administrator',
+    additionalRequirements: null
+}
 
 afterEach(() => {
     vi.unstubAllGlobals()
 })
 
 describe('fetchRequests', () => {
-    it('returns requests from the API', async () => {
-        const requests = [{ spaceRequestId: 1, costCode: 'ABC' }]
-        const json = vi.fn().mockResolvedValue(requests)
+    it('converts complete API responses into structured requests', async () => {
+        const json = vi.fn().mockResolvedValue([request])
         const fetchMock = vi.fn().mockResolvedValue({ ok: true, json })
         vi.stubGlobal('fetch', fetchMock)
 
-        await expect(fetchRequests()).resolves.toEqual(requests)
+        const requests = await fetchRequests()
+
+        expect(requests).toHaveLength(1)
+        expect(requests[0]).toMatchObject({
+            spaceRequestId: 1,
+            user: {
+                userId: 8,
+                userName: 'Requester',
+                role: 'Administrator',
+                roleId: 6
+            },
+            requestDates: {
+                startDate: expect.objectContaining({$d: expect.any(Date)}),
+                endDate: expect.objectContaining({$d: expect.any(Date)})
+            },
+            location: {
+                buildingId: 5,
+                buildingName: 'Building 5'
+            },
+            adminDetails: {
+                costCode: 'CC-123',
+                budgetHolderName: 'Budget Holder',
+                budgetHolderEmail: 'holder@example.com'
+            },
+            requirements: {
+                additionalRequirements: null
+            },
+            approvalDetails: {
+                statusId: 2,
+                statusCaption: 'Approved',
+                requestApprovedTime: expect.objectContaining({$d: expect.any(Date)})
+            }
+        })
+        expect(requests[0].requestCreatedTime.isValid()).toBe(true)
+        expect(requests[0].requestDates.startDate.isValid()).toBe(true)
 
         expect(fetchMock).toHaveBeenCalledWith('/api/requests', {
             signal: undefined,

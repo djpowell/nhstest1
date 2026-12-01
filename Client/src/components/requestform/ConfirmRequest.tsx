@@ -1,22 +1,28 @@
-﻿import {Box, Table, TableBody, TableCell, TableRow, TextField, Typography} from "@mui/material";
+﻿import {
+    Box,
+    Checkbox, FormControlLabel,
+    Typography
+} from "@mui/material";
+import type {StructuredRequestDraft} from "../../models/spaceRequest.ts";
+import RequestDetailsTable from "../RequestDetailsTable.tsx";
 
 interface ConfirmRequestProps {
-    agreementText: string
+    agreementText: string,
+    agreementAccepted: boolean,
+    onAgreementChange: (accepted: boolean) => void,
+    draft: StructuredRequestDraft
 }
 
-export default function ConfirmRequest({agreementText}: ConfirmRequestProps) {
+export default function ConfirmRequest({
+                                           agreementText,
+                                           agreementAccepted,
+                                           onAgreementChange,
+                                           draft
+                                       }: ConfirmRequestProps) {
     // TODO sort the layout of this, need a checkbox too
     return <>
-        <Table>
-            <TableBody>
-                <TableRow>
-                    <TableCell component="th">Confirmation</TableCell>
-                    <TableCell component="td">
-                        <TextField label="TODO"/>
-                    </TableCell>
-                </TableRow>
-            </TableBody>
-        </Table>
+        <RequestDetailsTable forApproval={false} request={draft}/>
+
         <Box>
             <Box
                 sx={{
@@ -30,8 +36,15 @@ export default function ConfirmRequest({agreementText}: ConfirmRequestProps) {
             >
                 {/* TODO think about formatting later */}
                 <Typography variant="body2">
-                    { agreementText }
+                    {agreementText}
                 </Typography>
+
+                <FormControlLabel
+                    control={<Checkbox checked={agreementAccepted}
+                                       onChange={event => onAgreementChange(event.target.checked)}/>}
+                    label="I agree to the terms above"
+                />
+
             </Box>
         </Box>
     </>
