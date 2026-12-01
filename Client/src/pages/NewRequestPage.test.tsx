@@ -28,6 +28,14 @@ vi.mock('../components/requestform/SelectDates.tsx', () => ({
         })}>Set equal dates</button>
         <button onClick={() => onChange({
             startDate: dayjs('2025-02-01T09:30:00'),
+            endDate: dayjs('2025-02-01T09:30:59.999')
+        })}>Set under-one-minute dates</button>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T09:30:00'),
+            endDate: dayjs('2025-02-01T09:31:00')
+        })}>Set one-minute dates</button>
+        <button onClick={() => onChange({
+            startDate: dayjs('2025-02-01T09:30:00'),
             endDate: dayjs('2025-02-01T10:30:00')
         })}>Set valid dates</button>
         <button onClick={() => onValidationError?.('endDate', true)}>Report picker error</button>
@@ -269,7 +277,7 @@ describe('NewRequestPage cancellation', () => {
 })
 
 describe('NewRequestPage date and location validation', () => {
-    it('requires valid ordered dates but allows equal start and end values', () => {
+    it('requires valid dates with at least one minute between start and end', () => {
         render(<NewRequestPage user={user}/>)
 
         const nextButton = screen.getByRole('button', {name: 'Next'})
@@ -282,6 +290,12 @@ describe('NewRequestPage date and location validation', () => {
         expect(nextButton).toBeDisabled()
 
         fireEvent.click(screen.getByRole('button', {name: 'Set equal dates'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set under-one-minute dates'}))
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set one-minute dates'}))
         expect(nextButton).toBeEnabled()
 
         fireEvent.click(screen.getByRole('button', {name: 'Clear dates'}))

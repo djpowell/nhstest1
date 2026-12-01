@@ -247,6 +247,9 @@ export function toNewSpaceRequest(draft: StructuredRequestDraft): NewSpaceReques
     if (endDate === null) throw new Error('Request end date is required.')
     if (!endDate.isValid()) throw new Error('Request end date must be valid.')
     if (endDate.isBefore(startDate)) throw new Error('Request end date must be on or after the start date.')
+    if (endDate.valueOf() - startDate.valueOf() < 60_000) {
+        throw new Error('Request duration must be at least one minute.')
+    }
 
     const buildingId = draft.location.buildingId
     if (buildingId === null || !Number.isInteger(buildingId) || buildingId <= 0) {

@@ -195,6 +195,21 @@ describe('space request mappings', () => {
             .toThrow('Budget holder email is required.')
     })
 
+    it('rejects bookings shorter than one minute and accepts the one-minute boundary', () => {
+        const startDate = dayjs('2025-02-01T09:30:00')
+
+        for (const endDate of [startDate, startDate.add(59, 'seconds')]) {
+            expect(() => toNewSpaceRequest({...draft, requestDates: {startDate, endDate}}))
+                .toThrow('Request duration must be at least one minute.')
+        }
+
+        const payload = toNewSpaceRequest({
+            ...draft,
+            requestDates: {startDate, endDate: startDate.add(1, 'minute')}
+        })
+        expect(payload.requestedEndTime).toBe(startDate.add(1, 'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ'))
+    })
+
     it('requires a minimally valid budget holder email and serializes it trimmed', () => {
         for (const budgetHolderEmail of ['invalid', 'holder@localhost', '@example.com', 'holder@example.']) {
             expect(() => toNewSpaceRequest({...draft, adminDetails: {...draft.adminDetails, budgetHolderEmail}}))

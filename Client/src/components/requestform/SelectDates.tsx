@@ -62,7 +62,7 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
             </TableRow>
             <TableRow>
                 <TableCell colSpan={2}>
-                    <Typography variant="body2">Choose valid start and end dates; the end must be on or after the start.</Typography>
+                    <Typography variant="body2">Choose valid start and end dates; bookings must be at least one minute long.</Typography>
                 </TableCell>
             </TableRow>
         </TableBody>

@@ -66,10 +66,17 @@ describe('SelectDates duration', () => {
         expect(screen.getByText('Invalid duration')).toBeInTheDocument()
     })
 
-    it('shows zero minutes for equal dates', () => {
-        renderDuration('2025-02-01T10:15', '2025-02-01T10:15')
+    it('shows zero minutes for durations under one minute', () => {
+        renderDuration('2025-02-01T10:15:00', '2025-02-01T10:15:59')
 
         expect(screen.getByText('0 minutes')).toBeInTheDocument()
+    })
+
+    it('explains the minimum booking duration', () => {
+        renderDuration('2025-02-01T10:15', '2025-02-01T11:15')
+
+        expect(screen.getByText('Choose valid start and end dates; bookings must be at least one minute long.'))
+            .toBeInTheDocument()
     })
 
     it('counts a spring-forward calendar day as one day', () => {

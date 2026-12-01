@@ -71,6 +71,7 @@ export default function NewRequestPage({user}: {user: User}) {
     const isDateStepValid = requestDates.startDate !== null && requestDates.startDate.isValid() &&
         requestDates.endDate !== null && requestDates.endDate.isValid() &&
         !requestDates.endDate.isBefore(requestDates.startDate) &&
+        requestDates.endDate.valueOf() - requestDates.startDate.valueOf() >= 60_000 &&
         !datePickerErrors.startDate && !datePickerErrors.endDate
     const isLocationStepValid = location.buildingId !== null &&
         Number.isInteger(location.buildingId) && location.buildingId > 0
