@@ -59,7 +59,7 @@ describe('AppLayout', () => {
     })
 
     it('shows the new request link to requesters', () => {
-        renderLayout({status: 'signedIn', user: {...user, role: 'User'}})
+        renderLayout({status: 'signedIn', user: {...user, role: 'Requester'}})
 
         expect(screen.getByRole('link', {name: 'New request'})).toBeInTheDocument()
     })

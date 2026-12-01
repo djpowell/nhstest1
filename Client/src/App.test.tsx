@@ -44,7 +44,7 @@ vi.mock('./components/requestform/SelectRequirements.tsx', () => ({
 const user = {
     userId: 1,
     name: 'Test User',
-    role: 'User',
+    role: 'Requester',
     email: 'test@example.com',
 }
 
@@ -64,6 +64,18 @@ afterEach(() => {
 })
 
 describe('new request navigation', () => {
+    it('denies the old User role access to the direct URL', () => {
+        useSessionMock.mockReturnValue({
+            session: {status: 'signedIn', user: {...user, role: 'User'}},
+            signIn: vi.fn(async () => user),
+            signOut: vi.fn(async () => undefined),
+        })
+
+        render(<MemoryRouter initialEntries={['/requests/new']}><App /></MemoryRouter>)
+
+        expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.getByText('Only requesters can create a new request.')).toBeInTheDocument()
+    })
     it('does not show the link or form to administrators visiting the direct URL', () => {
         useSessionMock.mockReturnValue({
             session: {status: 'signedIn', user: {...user, role: 'Administrator'}},

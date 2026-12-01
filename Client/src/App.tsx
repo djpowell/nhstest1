@@ -13,7 +13,7 @@ import { SessionProvider } from './auth/SessionContext'
 function NewRequestRoute() {
     const location = useLocation()
 
-    return <AuthenticatedRoute>{user => user.role === 'User'
+    return <AuthenticatedRoute>{user => user.role === 'Requester'
         ? <NewRequestPage key={location.key} user={user} />
         : <Alert severity="error">Only requesters can create a new request.</Alert>}</AuthenticatedRoute>
 }
