@@ -1,8 +1,10 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Server.Authentication;
 using Server.Data;
 using Server.DTOs;
 using Server.Models;
@@ -30,6 +32,7 @@ builder.Services.AddAuthentication(sessionScheme).AddCookie(sessionScheme, optio
     };
 });
 builder.Services.AddAuthorization();
+builder.Services.AddAntiforgery(options => options.HeaderName = "X-CSRF-TOKEN");
 
 var app = builder.Build();
 
@@ -43,6 +46,13 @@ app.MapGet("/api/status", () => Results.Ok(new { message = "API is running" }));
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapGet("/api/auth/antiforgery", (HttpContext context, IAntiforgery antiforgery) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new AntiforgeryTokenDto(tokens.RequestToken!));
+});
 
 app.MapPost("/api/auth/login", async (AppDbContext db, HttpContext context, LoginRequestDto login) =>
 {
@@ -62,7 +72,7 @@ app.MapPost("/api/auth/login", async (AppDbContext db, HttpContext context, Logi
     var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, sessionScheme));
     await context.SignInAsync(sessionScheme, principal);
     return Results.Ok(new AuthSessionDto(user.UserId, user.Name, user.Role.RoleCaption, user.Email));
-});
+}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 app.MapGet("/api/auth/session", (HttpContext context) =>
 {
@@ -82,7 +92,7 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 {
     await context.SignOutAsync(sessionScheme);
     return Results.NoContent();
-});
+}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 var businessApi = app.MapGroup("/api").RequireAuthorization();
 
@@ -107,7 +117,7 @@ businessApi.MapPost("/request/new", (AppDbContext db, HttpContext context, NewSp
     });
     db.SaveChanges();
     return Results.Ok();
-});
+}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 businessApi.MapPost("/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
 {
@@ -118,7 +128,7 @@ businessApi.MapPost("/requests/{requestId:int}/approval", (AppDbContext db, Spac
     request.StatusId = req.StatusId;
     db.SaveChanges(); // TODO handle errors
     return Results.Ok();
-});
+}).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 businessApi.MapGet("/requests/{requestId:int}", (AppDbContext db, int requestId) =>
 {

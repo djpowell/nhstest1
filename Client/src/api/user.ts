@@ -1,3 +1,7 @@
+import { apiFetch } from './apiClient'
+
+export { fetchAntiforgeryToken } from './apiClient'
+
 export interface User {
   userId: number;
   userName: string;
@@ -28,12 +32,11 @@ export async function fetchUser(signal?: AbortSignal): Promise<User | null> {
 }
 
 export async function loginUser(email: string, password: string): Promise<User> {
-    const response = await fetch('/api/auth/login', {
+    const response = await apiFetch('/api/auth/login', {
         method: 'POST',
-        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
-    })
+    }, { protectedRequest: false })
 
     if (response.status === 401 || response.status === 429) {
         throw new LoginRequestError(response.status)
@@ -47,10 +50,9 @@ export async function loginUser(email: string, password: string): Promise<User> 
 }
 
 export async function logoutUser(): Promise<void> {
-    const response = await fetch('/api/auth/logout', {
+    const response = await apiFetch('/api/auth/logout', {
         method: 'POST',
-        credentials: 'same-origin',
-    })
+    }, { protectedRequest: false })
 
     if (!response.ok) {
         throw new Error(`Failed to sign out: ${response.status} ${response.statusText}`)

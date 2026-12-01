@@ -1,3 +1,5 @@
+import { apiFetch } from './apiClient'
+
 // TODO replace with interface like fetch dto
 // export interface SpaceRequest {
 //     spaceRequestId: number
@@ -56,7 +58,7 @@ export interface NewSpaceRequest {
 }
 
 export async function fetchRequest(requestId: string, signal?: AbortSignal): Promise<SpaceRequestDetails> {
-    const response = await fetch('/api/requests/' + requestId, {signal})
+    const response = await apiFetch('/api/requests/' + requestId, { signal })
 
     if (!response.ok) {
         throw new Error(`Failed to fetch request: ${response.status} ${response.statusText}`)
@@ -67,12 +69,16 @@ export async function fetchRequest(requestId: string, signal?: AbortSignal): Pro
 
 // TODO maybe return the created space request id?
 export async function submitNewRequest(request : NewSpaceRequest, signal? : AbortSignal) : Promise<void> {
-    await fetch('/api/request/new', {
+    const response = await apiFetch('/api/request/new', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify(request),
-        signal // TODO what is this
-    })    
+        signal
+    })
+
+    if (!response.ok) {
+        throw new Error(`Failed to submit request: ${response.status} ${response.statusText}`)
+    }
 }
