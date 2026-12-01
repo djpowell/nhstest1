@@ -1,4 +1,6 @@
-﻿INSERT INTO ef.Regions (RegionId, RegionName)
+﻿SET IDENTITY_INSERT ef.Regions ON;
+
+INSERT INTO ef.Regions (RegionId, RegionName)
 VALUES (1, N'Derbyshire');
 
 INSERT INTO ef.Regions (RegionId, RegionName)
@@ -30,5 +32,7 @@ VALUES (10, N'West Midlands');
 
 INSERT INTO ef.Regions (RegionId, RegionName)
 VALUES (11, N'Worcestershire');
+
+SET IDENTITY_INSERT ef.Regions OFF;
 
 GO

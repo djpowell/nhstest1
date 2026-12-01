@@ -1,4 +1,6 @@
-﻿INSERT INTO ef.Buildings (BuildingId, SiteId, BuildingName)
+﻿SET IDENTITY_INSERT ef.Buildings ON;
+
+INSERT INTO ef.Buildings (BuildingId, SiteId, BuildingName)
 VALUES (1, 1, N'Brook House');
 
 INSERT INTO ef.Buildings (BuildingId, SiteId, BuildingName)
@@ -129,5 +131,7 @@ VALUES (43, 22, N'Ash House');
 
 INSERT INTO ef.Buildings (BuildingId, SiteId, BuildingName)
 VALUES (44, 22, N'Elm House');
+
+SET IDENTITY_INSERT ef.Buildings OFF;
 
 GO

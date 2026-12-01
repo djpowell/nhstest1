@@ -1,4 +1,6 @@
-﻿INSERT INTO ef.Sites (SiteId, RegionId, SiteName)
+﻿SET IDENTITY_INSERT ef.Sites ON;
+
+INSERT INTO ef.Sites (SiteId, RegionId, SiteName)
 VALUES (1, 1, N'Chesterfield Community Clinic');
 
 INSERT INTO ef.Sites (SiteId, RegionId, SiteName)
@@ -63,5 +65,7 @@ VALUES (21, 11, N'Redditch Health & Wellbeing Centre');
 
 INSERT INTO ef.Sites (SiteId, RegionId, SiteName)
 VALUES (22, 11, N'Worcester Riverside Clinic');
+
+SET IDENTITY_INSERT ef.Sites OFF;
 
 GO
