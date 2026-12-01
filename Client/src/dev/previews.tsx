@@ -36,6 +36,7 @@ const ComponentPreviews = () => {
         userId: 1,
         name: "Preview User",
         role: "admin",
+        roleId: 2,
         email: "preview@example.com"
     }
     
@@ -107,7 +108,7 @@ const ComponentPreviews = () => {
             <ComponentPreview path="/RequestDetailsPage">
                 <MemoryRouter initialEntries={['/requests/1']}>
                     <Routes>
-                        <Route path="/requests/:requestId" element={<RequestDetailsPage />} />
+                        <Route path="/requests/:requestId" element={<RequestDetailsPage user={user} />} />
                     </Routes>
                 </MemoryRouter>
             </ComponentPreview>
@@ -137,7 +138,7 @@ const ComponentPreviews = () => {
                 <RequestDetailsTable request={request} forApproval={true}/>
             </ComponentPreview>
             <ComponentPreview path="/RequestDetailsPage">
-                <RequestDetailsPage/>
+                <RequestDetailsPage user={user}/>
             </ComponentPreview>
         </Previews>
     )

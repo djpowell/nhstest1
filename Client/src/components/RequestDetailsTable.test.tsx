@@ -14,7 +14,8 @@ const draft: StructuredRequestDraft = {
         userId: 8,
         name: 'Requester',
         email: 'requester@example.com',
-        role: 'User'
+        role: 'User',
+        roleId: 1
     },
     requestDates: {
         startDate: dayjs('2025-02-01T09:30:00'),
@@ -85,7 +86,7 @@ describe('RequestDetailsTable', () => {
         expect(screen.getByText('Request Created Time')).toBeInTheDocument()
         expect(screen.getByText('Request Approved Time')).toBeInTheDocument()
         expect(screen.getByText('Status')).toBeInTheDocument()
-        expect(screen.getByText('Approved')).toBeInTheDocument()
+        expect(screen.getByText('Accepted')).toBeInTheDocument()
         expect(screen.queryByText('Invalid Date')).not.toBeInTheDocument()
     })
 })

@@ -13,6 +13,7 @@ const user = {
     userId: 1,
     name: 'Test User',
     role: 'Administrator',
+    roleId: 2,
     email: 'test@example.com',
 }
 const signOut = vi.fn(async () => undefined)

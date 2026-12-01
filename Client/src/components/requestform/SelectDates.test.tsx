@@ -25,6 +25,7 @@ const user = {
     userId: 1,
     name: 'Test User',
     role: 'User',
+    roleId: 1,
     email: 'test@example.com',
 }
 

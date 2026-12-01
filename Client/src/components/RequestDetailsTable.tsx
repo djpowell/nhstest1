@@ -1,7 +1,7 @@
 import {Table, TableBody, TableCell, TableContainer, TableRow} from "@mui/material";
 import DateFriendly from "./util/DateFriendly.tsx";
 import TimeDuration from "./util/TimeDuration.tsx";
-import type {StructuredRequestDetails, StructuredRequestDraft} from "../models/spaceRequest.ts";
+import {getRequestStatusCaption, type StructuredRequestDetails, type StructuredRequestDraft} from "../models/spaceRequest.ts";
 
 type RequestDetailsTableProps = {
     request: StructuredRequestDraft | StructuredRequestDetails
@@ -82,7 +82,10 @@ export default function RequestDetailsTable({request, forApproval}: RequestDetai
                         </TableRow>
                         <TableRow>
                             <TableCell component="th" scope="row">Status</TableCell>
-                            <TableCell component="th" scope="row">{adminDetails.approvalDetails.statusCaption}</TableCell>
+                            <TableCell component="th" scope="row">{getRequestStatusCaption(
+                                adminDetails.approvalDetails.statusId,
+                                adminDetails.approvalDetails.statusCaption
+                            )}</TableCell>
                         </TableRow>
                     </>
                 }

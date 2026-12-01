@@ -8,6 +8,18 @@ import {
 
 export type {NewSpaceRequest, SpaceRequestDetails} from '../models/spaceRequest.ts'
 
+export type RequestDecision = 'accept' | 'reject'
+
+export class RequestDecisionError extends Error {
+    readonly status: number
+
+    constructor(status: number, message: string) {
+        super(message)
+        this.status = status
+        this.name = 'RequestDecisionError'
+    }
+}
+
 export async function fetchRequest(requestId: string, signal?: AbortSignal): Promise<StructuredRequestDetails> {
     const response = await apiFetch('/api/requests/' + requestId, { signal })
 
@@ -17,6 +29,29 @@ export async function fetchRequest(requestId: string, signal?: AbortSignal): Pro
 
     const json = await response.json() as SpaceRequestDetails
     return fromSpaceRequestDetails(json)
+}
+
+export async function decideRequest(requestId: string, decision: RequestDecision): Promise<void> {
+    const response = await apiFetch(`/api/requests/${requestId}/approval`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({decision})
+    })
+
+    if (!response.ok) {
+        const messages: Record<number, string> = {
+            400: 'The decision was invalid. Refresh the request and try again.',
+            401: 'Your session has expired. Sign in again to decide this request.',
+            403: 'You are not authorized to decide this request.',
+            404: 'This request no longer exists.',
+            409: 'This request has already been decided. Its current status is being refreshed.',
+            500: 'The request could not be updated because its status configuration is invalid. Contact support.'
+        }
+        throw new RequestDecisionError(
+            response.status,
+            messages[response.status] ?? `Failed to ${decision} the request (HTTP ${response.status}). Please try again.`
+        )
+    }
 }
 
 // TODO maybe return the created space request id?

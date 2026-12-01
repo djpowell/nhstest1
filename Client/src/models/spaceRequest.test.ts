@@ -40,7 +40,8 @@ const draft: StructuredRequestDraft = {
         userId: 8,
         name: 'Requester',
         email: 'requester@example.com',
-        role: 'User'
+        role: 'User',
+        roleId: 1
     },
     requestDates: {
         startDate: dayjs('2025-02-01T09:30:00.001'),

@@ -27,7 +27,7 @@ export default function App() {
                     <Route path="login" element={<LoginPage />} />
                     <Route path="requests" element={<AuthenticatedRoute>{() => <RequestsPage />}</AuthenticatedRoute>} />
                     <Route path="requests/new" element={<NewRequestRoute />} />
-                    <Route path="requests/:requestId" element={<AuthenticatedRoute>{() => <RequestDetailsPage />}</AuthenticatedRoute>} />
+                    <Route path="requests/:requestId" element={<AuthenticatedRoute>{user => <RequestDetailsPage user={user} />}</AuthenticatedRoute>} />
                     <Route path="*" element={<NotFoundPage />} />
                 </Route>
             </Routes>

@@ -18,7 +18,7 @@
 | `GET`  | `/api/auth/session`                  | Return current user information or `401`     |
 | `POST` | `/api/auth/logout`                   | Clear the browser cookie; requires an antiforgery token |
 | `POST` | `/api/request/new`                   | Create a request as the signed-in user; requires the `Requester` role |
-| `POST` | `/api/requests/<id>/approval`        | Update request status                        |
+| `POST` | `/api/requests/<id>/approval`        | Accept or reject a submitted request         |
 | `GET`  | `/api/requests`                      | Return personal requests or administrator status lists |
 | `GET`  | `/api/requests/<id>`                 | Return request details/confirmation form     |
 | `GET`  | `/api/locations`                     | Return list of regions                       |
@@ -40,4 +40,6 @@ All request and location endpoints require a valid session. Every unsafe API ope
 `scope` defaults to `mine` and `status` defaults to `all`; `status` may be supplied without `scope`. `scope=all&status=all`, unknown or empty values, repeated parameters, and unknown query parameters return `400`. A non-administrator requesting `scope=all` receives `403`. The requester ID and role come from the authenticated session, not query parameters. Administrators may also use the personal `scope=mine` variations.
 
 The status filters compare `DimStatus.StatusCaption` with `Submitted`, `Approved`, and `Rejected`. The repository does not contain authoritative production dimension seeds, and request creation assumes submitted status ID `1`; before deployment confirm the deployed captions and ID assumption, and update the status handling consistently if they differ.
+
+The approval endpoint accepts `{"decision":"accept"}` or `{"decision":"reject"}`; the route ID identifies the request. It requires a signed-in user whose current database role ID is `2`, and a valid `X-CSRF-TOKEN` header. It only transitions requests still at Submitted (`StatusId = 1`). Acceptance sets status ID `2` and the approval timestamp; rejection uses the unique `DimStatus` caption `Rejected`. It returns `204` on success, `400` for invalid decisions, `403` for non-administrators, `404` for missing requests, `409` if the request was already decided, and a safe `500` if the status lookup data is invalid.
 

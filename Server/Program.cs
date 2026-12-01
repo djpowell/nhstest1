@@ -13,6 +13,9 @@ using Server.DTOs;
 using Server.Models;
 
 const string sessionScheme = "UsersTableSession";
+const int administratorRoleId = 2;
+const int submittedStatusId = 1;
+const int acceptedStatusId = 2;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -156,17 +159,29 @@ app.MapPost("/api/auth/login", async (
         IsPersistent = true
     });
 
-    return Results.Ok(new AuthSessionDto(user.UserId, user.Name, user.Role.RoleCaption, user.Email));
+    return Results.Ok(new AuthSessionDto(user.UserId, user.Name, user.Role.RoleCaption, user.RoleId, user.Email));
 }).RequireRateLimiting("login").AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-app.MapGet("/api/auth/session", (HttpContext context) =>
+app.MapGet("/api/auth/session", async (HttpContext context, AppDbContext db) =>
 {
-    var principal = context.User;
+    var userId = int.Parse(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier)!,
+        CultureInfo.InvariantCulture);
+    var user = await db.Users
+        .Include(candidate => candidate.Role)
+        .SingleOrDefaultAsync(candidate => candidate.UserId == userId, context.RequestAborted);
+
+    if (user is null)
+    {
+        return Results.Unauthorized();
+    }
+
     return Results.Ok(new AuthSessionDto(
-        int.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!),
-        principal.FindFirstValue(ClaimTypes.Name)!,
-        principal.FindFirstValue(ClaimTypes.Role)!,
-        principal.FindFirstValue(ClaimTypes.Email)!));
+        user.UserId,
+        user.Name,
+        user.Role.RoleCaption,
+        user.RoleId,
+        user.Email));
 }).RequireAuthorization();
 
 app.MapPost("/api/auth/logout", async (HttpContext context) =>
@@ -179,7 +194,6 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 app.MapPost("/api/request/new", (HttpContext context, AppDbContext db, NewSpaceRequestDto req) =>
 {
     var userId = int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
-    const int statusSubmitted = 1; // TODO get from db
     db.SpaceRequests.Add(new SpaceRequest
     {
         RequesterUserId = userId,
@@ -191,22 +205,89 @@ app.MapPost("/api/request/new", (HttpContext context, AppDbContext db, NewSpaceR
         RequestedEndTime = req.RequestedEndTime,
         SinkRequired = req.SinkRequired,
         CouchRequired = req.CouchRequired,
-        StatusId = statusSubmitted,
+        StatusId = submittedStatusId,
         AdditionalRequirements = req.AdditionalRequirements
     });
     db.SaveChanges();
     return Results.Ok();
 }).RequireAuthorization(policy => policy.RequireRole("Requester")).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-app.MapPost("/api/requests/{requestId:int}/approval", (AppDbContext db, SpaceRequestApprovalDto req) =>
+app.MapPost("/api/requests/{requestId:int}/approval", async Task<IResult> (
+    HttpContext context,
+    int requestId,
+    SpaceRequestApprovalDto? req,
+    AppDbContext db) =>
 {
-    // TODO decide on the url path
-    var request = db.SpaceRequests.Find(req.RequestId)
-        ?? throw new Exception("Request not found"); // TODO handle errors
-    // TODO validate the StatusId
-    request.StatusId = req.StatusId;
-    db.SaveChanges(); // TODO handle errors
-    return Results.Ok();
+    if (req?.Decision is not ("accept" or "reject"))
+    {
+        return Results.BadRequest(new { message = "Decision must be 'accept' or 'reject'." });
+    }
+
+    var userId = int.Parse(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier)!,
+        CultureInfo.InvariantCulture);
+    var isAdministrator = await db.Users.AnyAsync(
+        user => user.UserId == userId && user.RoleId == administratorRoleId,
+        context.RequestAborted);
+    if (!isAdministrator)
+    {
+        return Results.Forbid();
+    }
+
+    if (!await db.SpaceRequests.AnyAsync(
+            request => request.SpaceRequestId == requestId,
+            context.RequestAborted))
+    {
+        return Results.NotFound();
+    }
+
+    var statuses = await db.DimStatuses
+        .AsNoTracking()
+        .Select(status => new { status.StatusId, status.StatusCaption })
+        .ToListAsync(context.RequestAborted);
+    var rejectedStatusIds = statuses
+        .Where(status => string.Equals(status.StatusCaption, "Rejected", StringComparison.Ordinal))
+        .Select(status => status.StatusId)
+        .ToArray();
+    if (!statuses.Any(status => status.StatusId == submittedStatusId)
+        || !statuses.Any(status => status.StatusId == acceptedStatusId)
+        || rejectedStatusIds.Length != 1
+        || rejectedStatusIds[0] == submittedStatusId
+        || rejectedStatusIds[0] == acceptedStatusId)
+    {
+        return Results.Problem(
+            detail: "Request status configuration is invalid.",
+            statusCode: StatusCodes.Status500InternalServerError);
+    }
+
+    var submittedRequest = db.SpaceRequests.Where(
+        request => request.SpaceRequestId == requestId && request.StatusId == submittedStatusId);
+    var targetStatusId = req.Decision == "accept" ? acceptedStatusId : rejectedStatusIds[0];
+    var updatedCount = req.Decision == "accept"
+        ? await submittedRequest.ExecuteUpdateAsync(
+            setters => setters
+                .SetProperty(request => request.StatusId, targetStatusId)
+                .SetProperty(request => request.RequestApprovedTime, DateTime.UtcNow),
+            context.RequestAborted)
+        : await submittedRequest.ExecuteUpdateAsync(
+            setters => setters
+                .SetProperty(request => request.StatusId, targetStatusId)
+                .SetProperty(request => request.RequestApprovedTime, (DateTime?)null),
+            context.RequestAborted);
+
+    if (updatedCount == 0)
+    {
+        if (!await db.SpaceRequests.AnyAsync(
+                request => request.SpaceRequestId == requestId,
+                context.RequestAborted))
+        {
+            return Results.NotFound();
+        }
+
+        return Results.Conflict(new { message = "This request has already been decided. Reload to see its current status." });
+    }
+
+    return Results.NoContent();
 }).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
