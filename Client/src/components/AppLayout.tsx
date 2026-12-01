@@ -27,19 +27,25 @@ export default function AppLayout() {
             <AppBar position="fixed" color="default">
                 <Toolbar>
                     <Box component="nav" aria-label="Main navigation" sx={{ width: '100%', minWidth: 0 }}>
-                        <Stack direction="row" alignItems="center" spacing={2} sx={{ minWidth: 0 }}>
+                        <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                 <Link component={RouterLink} to="/">Launch</Link>
                                 <Link component={RouterLink} to="/requests">Requests</Link>
                                 <Link component={RouterLink} to="/requests/new">New request</Link>
                             </Stack>
-                            <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0, ml: 'auto' }}>
+                            <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
                                 {session.status === 'signedIn' ? (
                                     <>
-                                        <Typography component="span" noWrap title={session.user.userName}
-                                                    sx={{ maxWidth: { xs: '5rem', sm: '12rem' } }}>
-                                            {session.user.userName}
-                                        </Typography>
+                                        <Stack spacing={0} sx={{ minWidth: 0, maxWidth: { xs: '5rem', sm: '12rem' } }}>
+                                            <Typography component="span" variant="subtitle2" noWrap title={session.user.userName}
+                                                        sx={{ fontWeight: 600, lineHeight: 1.2 }}>
+                                                {session.user.userName}
+                                            </Typography>
+                                            <Typography component="span" variant="caption" noWrap title={`Role: ${session.user.role}`}
+                                                        sx={{ color: 'text.secondary', lineHeight: 1.2 }}>
+                                                Role: {session.user.role}
+                                            </Typography>
+                                        </Stack>
                                         <Button onClick={handleSignOut} disabled={isSigningOut}>Sign out</Button>
                                     </>
                                 ) : <Link component={RouterLink} to="/login">Login</Link>}
