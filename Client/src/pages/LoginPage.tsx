@@ -1,15 +1,12 @@
 ﻿import { Alert, Button, CircularProgress, Stack, TextField, Typography } from '@mui/material'
 import { useState, type FormEvent } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 import { LoginRequestError } from '../api/user'
 import { useSession } from '../auth/SessionContext'
-import { getSafeReturnPath } from '../auth/safeReturnPath'
 
 export default function LoginPage() {
     const { session, signIn } = useSession()
-    const location = useLocation()
     const navigate = useNavigate()
-    const returnTo = getSafeReturnPath((location.state as { from?: unknown } | null)?.from)
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
@@ -31,7 +28,7 @@ export default function LoginPage() {
         setIsSubmitting(true)
         try {
             await signIn(normalizedEmail, password)
-            navigate(returnTo, { replace: true })
+            navigate('/', { replace: true })
         } catch (signInError) {
             setError(signInError instanceof LoginRequestError
                 ? signInError.message
@@ -45,7 +42,7 @@ export default function LoginPage() {
         return <CircularProgress aria-label="Checking session" />
     }
     if (session.status === 'signedIn') {
-        return <Navigate to={returnTo} replace />
+        return <Navigate to="/" replace />
     }
 
     return (
