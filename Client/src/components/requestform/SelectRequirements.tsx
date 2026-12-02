@@ -33,6 +33,7 @@ export default function SelectRequirements({value, onChange}: SelectRequirements
                     <TextField
                         label="Additional Requirements"
                         multiline
+                        fullWidth
                         value={value.additionalRequirements}
                         onChange={e => onChange({...value, additionalRequirements: e.target.value})}
                         minRows={3}
