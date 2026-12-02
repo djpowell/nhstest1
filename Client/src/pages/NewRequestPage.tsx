@@ -175,7 +175,7 @@ export default function NewRequestPage({user}: {user: User}) {
                 <Button disabled={isSubmitting} onClick={handleCancel}>
                     {submissionComplete ? 'Requests' : 'Cancel'}
                 </Button>
-                <Button disabled={activeStep === 0} onClick={handleBack}>
+                <Button disabled={activeStep === 0} onClick={handleBack} sx={{ml: 'auto'}}>
                     Back
                 </Button>
                 <Button
