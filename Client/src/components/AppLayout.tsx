@@ -26,6 +26,9 @@ export default function AppLayout() {
     return (
         <>
             <AppBar position="fixed" color="default">
+                <Toolbar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText' }}>
+                    <Typography component="div" variant="h4">MPFT Clinic Space</Typography>
+                </Toolbar>
                 <Toolbar>
                     <Box component="nav" aria-label="Main navigation" sx={{ width: '100%', minWidth: 0 }}>
                         <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
@@ -71,6 +74,7 @@ export default function AppLayout() {
                     </Box>
                 </Toolbar>
             </AppBar>
+            <Toolbar />
             <Toolbar />
             <Container sx={{ py: 4 }}>
                 {logoutError && <Alert severity="error" sx={{ mb: 2 }}>Could not sign out. Please try again.</Alert>}
