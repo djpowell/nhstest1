@@ -23,9 +23,9 @@
 
 ### Screenshots of interactions
 
-[SCREENSHOTS.md](SCREENSHOTS.md)
+[SCREENSHOTS.md](../screenshots/SCREENSHOTS.md)
 
 ### README
 
-[README.md](README.md)
+[README.md](../../README.md)
 

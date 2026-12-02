@@ -37,8 +37,8 @@ TODO intro to screenshots
 
 ### Design discussion
 
-[DESIGN.md](DESIGN.md)
+[DESIGN.md](../design/DESIGN.md)
 
 ### README
 
-[README.md](README.md)
+[README.md](../../README.md)

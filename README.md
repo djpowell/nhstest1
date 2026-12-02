@@ -42,8 +42,8 @@ TODO
 
 ### Design discussion
 
-[DESIGN.md](DESIGN.md)
+[DESIGN.md](docs/design/DESIGN.md)
 
 ### Screenshots
 
-[SCREENSHOTS.md](SCREENSHOTS.md)
+[SCREENSHOTS.md](docs/screenshots/SCREENSHOTS.md)
