@@ -77,19 +77,23 @@ describe('request list navigation', () => {
             ...(role === 'Requester' ? ['/requests/new'] : []),
             '/requests/pending', '/requests/processed', '/requests'
         ])
+        const labels = role === 'Requester'
+            ? ['My Pending Requests', 'My Processed Requests', 'My Requests']
+            : ['Outstanding Requests', 'Processed Requests', 'Request History']
+        labels.forEach(name => expect(screen.getByRole('link', {name})).toBeInTheDocument())
     })
     it('shows pending requests at the root URL', () => {
         render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
 
         expect(screen.getByRole('heading', {name: 'Pending Requests'})).toBeInTheDocument()
-        expect(screen.getByRole('link', {name: 'Pending Requests'})).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByRole('link', {name: 'My Pending Requests'})).toHaveAttribute('aria-current', 'page')
         expect(screen.queryByRole('link', {name: 'Launch'})).not.toBeInTheDocument()
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'submitted', 'mine')
     })
     it.each([
-        ['/requests', 'Request History'],
-        ['/requests/pending', 'Pending Requests'],
-        ['/requests/processed', 'Processed Requests'],
+        ['/requests', 'My Requests'],
+        ['/requests/pending', 'My Pending Requests'],
+        ['/requests/processed', 'My Processed Requests'],
         ['/requests/new', 'New request'],
     ])('marks only %s as current', (path, name) => {
         render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
@@ -110,16 +114,18 @@ describe('request list navigation', () => {
         render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
 
         expect(screen.getByRole('heading', {name: 'Request History'})).toBeInTheDocument()
-        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'Request History'})])
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: role === 'Administrator' ? 'Request History' : 'My Requests'})])
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'all', 'mine')
         const pendingLabel = role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'
-        fireEvent.click(screen.getByRole('link', {name: pendingLabel}))
+        const pendingLink = role === 'Administrator' ? 'Outstanding Requests' : 'My Pending Requests'
+        fireEvent.click(screen.getByRole('link', {name: pendingLink}))
         expect(await screen.findByRole('heading', {name: pendingLabel})).toBeInTheDocument()
-        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: pendingLabel})])
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: pendingLink})])
         expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'submitted', role === 'Administrator' ? 'all' : 'mine')
-        fireEvent.click(screen.getByRole('link', {name: 'Processed Requests'}))
+        const processedLink = role === 'Administrator' ? 'Processed Requests' : 'My Processed Requests'
+        fireEvent.click(screen.getByRole('link', {name: processedLink}))
         expect(await screen.findByRole('heading', {name: 'Processed Requests'})).toBeInTheDocument()
-        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'Processed Requests'})])
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: processedLink})])
         expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'decided', role === 'Administrator' ? 'all' : 'mine')
     })
 })

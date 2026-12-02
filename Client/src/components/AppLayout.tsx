@@ -43,9 +43,9 @@ export default function AppLayout() {
                                 {[
                                     ...(session.status === 'signedIn' && session.user.role === 'Requester'
                                         ? [{ to: '/requests/new', label: 'New request' }] : []),
-                                    { to: '/requests/pending', label: session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests' },
-                                    { to: '/requests/processed', label: 'Processed Requests' },
-                                    { to: '/requests', label: 'Request History' },
+                                    { to: '/requests/pending', label: session.status === 'signedIn' && session.user.role === 'Requester' ? 'My Pending Requests' : session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests' },
+                                    { to: '/requests/processed', label: session.status === 'signedIn' && session.user.role === 'Requester' ? 'My Processed Requests' : 'Processed Requests' },
+                                    { to: '/requests', label: session.status === 'signedIn' && session.user.role === 'Requester' ? 'My Requests' : 'Request History' },
                                 ].map(({ to, label }) => to === '/requests/new' ? (
                                     <Button key={to} component={RouterLink} to={to} variant="contained"
                                             aria-current={pathname === to ? 'page' : undefined}
