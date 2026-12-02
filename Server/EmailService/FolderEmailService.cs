@@ -5,17 +5,21 @@ namespace Server.EmailService;
 public class FolderEmailService : IEmailService
 {
     private readonly string folder;
+    private readonly string fromName;
+    private readonly string fromAddress;
 
-    public FolderEmailService(string folder)
+    public FolderEmailService(string folder, string fromName, string fromAddress)
     {
         this.folder = folder;
+        this.fromName = fromName;
+        this.fromAddress = fromAddress;
     }
 
-    public void Send(string from, string to, string subject, string body)
+    public void Send(string toName, string toAddress, string subject, string body)
     {
         var message = new MimeMessage();
-        message.From.Add(MailboxAddress.Parse(from));
-        message.To.Add(MailboxAddress.Parse(to));
+        message.From.Add(new MailboxAddress(fromName, fromAddress));
+        message.To.Add(new MailboxAddress(toName, toAddress));
         message.Subject = subject;
         message.Body = new TextPart("plain") { Text = body };
 

@@ -77,16 +77,23 @@ builder.Services.AddRateLimiter(options =>
         }));
 });
 
-var folder = builder.Configuration["FakeEmail:Folder"];
+// Configure email service
+var folder = builder.Configuration["EmailFolder:Folder"];
 if (string.IsNullOrWhiteSpace(folder))
-    throw new InvalidOperationException("FakeEmail:Folder must be configured.");
+    throw new InvalidOperationException("EmailFolder:Folder must be configured.");
+var fromName = builder.Configuration["EmailFolder:FromName"];
+if (string.IsNullOrWhiteSpace(fromName))
+    throw new InvalidOperationException("EmailFolder:FromName must be configured.");
+var fromAddress = builder.Configuration["EmailFolder:FromAddress"];
+if (string.IsNullOrWhiteSpace(fromAddress))
+    throw new InvalidOperationException("EmailFolder:FromAddress must be configured.");
 
-var webRoot = builder.Environment.WebRootPath
-    ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
-var emailFolder = Path.GetFullPath(folder, webRoot);
-Directory.CreateDirectory(emailFolder);
+var contentRootPath = builder.Environment.ContentRootPath;
+var emailFolder = Path.GetFullPath(folder, contentRootPath);
+Directory.CreateDirectory(emailFolder); // create email folder if it doesn't exist
 
-builder.Services.AddSingleton<IEmailService>(new FolderEmailService(emailFolder));
+builder.Services.AddSingleton<IEmailService>(new FolderEmailService(emailFolder, fromName, fromAddress));
+
 
 var app = builder.Build();
 
@@ -228,7 +235,8 @@ app.MapPost("/api/requests/{requestId:int}/approval", async Task<IResult> (
     HttpContext context,
     int requestId,
     SpaceRequestApprovalDto? req,
-    AppDbContext db) =>
+    AppDbContext db,
+    IEmailService emailService) =>
 {
     if (req?.Decision is not ("accept" or "reject"))
     {
@@ -298,6 +306,13 @@ app.MapPost("/api/requests/{requestId:int}/approval", async Task<IResult> (
 
         return Results.Conflict(new { message = "This request has already been decided. Reload to see its current status." });
     }
+
+    var decidedRequest = await db.SpaceRequests
+        .AsNoTracking()
+        .Include(request => request.RequesterUser)
+        .Include(request => request.Building)
+        .SingleAsync(request => request.SpaceRequestId == requestId, context.RequestAborted);
+    SpaceRequestDecisionEmail.Send(emailService, decidedRequest, req.Decision);
 
     return Results.NoContent();
 }).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
