@@ -21,7 +21,7 @@ export default function RequestDetailsPage({user}: {user: User}) {
     const location = useLocation()
     const navigate = useNavigate()
     const origin = (location.state as {returnTo?: unknown} | null)?.returnTo
-    const returnTo = typeof origin === 'string' && /^\/requests(?:\/pending|\/processed)?(?:[?#]|$)/.test(origin)
+    const returnTo = typeof origin === 'string' && /^\/(?:requests(?:\/pending|\/processed)?)?(?:[?#]|$)/.test(origin)
         ? origin : '/requests'
 
     useEffect(() => {
@@ -98,7 +98,7 @@ export default function RequestDetailsPage({user}: {user: User}) {
             <BottomActionBar>
                 <Box sx={{display: 'grid', gridTemplateColumns: 'minmax(max-content, 1fr) auto minmax(max-content, 1fr)',
                     alignItems: 'center', width: '100%', minWidth: 'max-content'}}>
-                    <Box><Button component={Link} to="/requests" variant="outlined">Return to requests</Button></Box>
+                    <Box><Button component={Link} to={returnTo} variant="outlined">Return to requests</Button></Box>
                     {canDecide && <Box sx={{display: 'flex', gap: 2}}>
                         <Button
                             variant="contained"

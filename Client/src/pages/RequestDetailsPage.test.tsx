@@ -4,8 +4,9 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import dayjs from 'dayjs'
-import {MemoryRouter, Route, Routes} from 'react-router'
+import {MemoryRouter, Route, Routes, useLocation} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError} from '../api/request.ts'
+import {fetchRequests} from '../api/requests.ts'
 import type {User} from '../api/user.ts'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 import RequestDetailsPage from './RequestDetailsPage.tsx'
@@ -91,6 +92,7 @@ function renderPage(user: User) {
 }
 
 beforeEach(() => {
+    vi.mocked(fetchRequests).mockResolvedValue([])
     fetchRequestMock.mockResolvedValue(createRequest(1, 'Submitted'))
     decideRequestMock.mockResolvedValue(undefined)
 })
@@ -101,6 +103,34 @@ afterEach(() => {
 })
 
 describe('RequestDetailsPage', () => {
+    it.each(['/', '/requests', '/requests/pending', '/requests/processed'])('returns to the originating list at %s', async path => {
+        vi.mocked(fetchRequests).mockResolvedValue([createRequest(1, 'Submitted')])
+        function LocationDisplay() {
+            const location = useLocation()
+            return <div data-testid="location">{location.pathname + location.search + location.hash}</div>
+        }
+        const origin = `${path}?filter=test#list`
+        render(<MemoryRouter initialEntries={[origin]}>
+            <LocationDisplay/>
+            <Routes>
+                <Route path="/" element={<RequestsPage status="submitted"/>}/>
+                <Route path="/requests" element={<RequestsPage/>}/>
+                <Route path="/requests/pending" element={<RequestsPage status="submitted"/>}/>
+                <Route path="/requests/processed" element={<RequestsPage status="decided"/>}/>
+                <Route path="/requests/:requestId" element={<RequestDetailsPage user={requester}/>}/>
+            </Routes>
+        </MemoryRouter>)
+        fireEvent.click(await screen.findByRole('link', {name: 'View'}))
+        fireEvent.click(screen.getByRole('link', {name: 'Return to requests'}))
+        expect(screen.getByTestId('location')).toHaveTextContent(origin)
+    })
+
+    it.each(['//example.com', '/requests/42', '/requests/pending-extra'])('falls back for an invalid return destination %s', origin => {
+        render(<MemoryRouter initialEntries={[{pathname: '/requests/42', state: {returnTo: origin}}]}>
+            <RequestDetailsPage user={requester}/>
+        </MemoryRouter>)
+        expect(screen.getByRole('link', {name: 'Return to requests'})).toHaveAttribute('href', '/requests')
+    })
     it.each([
         {statusId: 1, statusCaption: 'Submitted', displayedStatus: 'Submitted'},
         {statusId: 2, statusCaption: 'Approved', displayedStatus: 'Approved'}
