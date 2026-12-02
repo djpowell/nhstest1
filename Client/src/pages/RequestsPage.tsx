@@ -72,14 +72,14 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
 
     return (
         <>
-            <Typography component="h1" variant="h4">{status === 'all' ? 'All Requests' : status === 'submitted' ? 'Pending Requests' : 'Processed Requests'}</Typography>
+            <Typography component="h1" variant="h4">{status === 'all' ? 'All Requests' : status === 'submitted' ? administrator ? 'Outstanding Requests' : 'Pending Requests' : 'Processed Requests'}</Typography>
             {loading &&
                 <Typography>Loading...</Typography>}
             {error &&
                 <Typography color="error">{error}</Typography>}
             {!loading && !error &&
                 (requests.length === 0
-                    ? <Typography>You have no {status === 'all' ? 'current' : status === 'submitted' ? 'pending' : 'processed'} requests.</Typography>
+                    ? <Typography>You have no {status === 'all' ? 'current' : status === 'submitted' ? administrator ? 'outstanding' : 'pending' : 'processed'} requests.</Typography>
                     : <RequestTable requests={requests} administrator={administrator} />)}
         </>
     )

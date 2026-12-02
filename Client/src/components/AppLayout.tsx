@@ -31,7 +31,7 @@ export default function AppLayout() {
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                 <Link component={RouterLink} to="/">Launch</Link>
                                 <Link component={RouterLink} to="/requests">All Requests</Link>
-                                <Link component={RouterLink} to="/requests/pending">Pending Requests</Link>
+                                <Link component={RouterLink} to="/requests/pending">{session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'}</Link>
                                 <Link component={RouterLink} to="/requests/processed">Processed Requests</Link>
                                 {session.status === 'signedIn' && session.user.role === 'Requester' &&
                                     <Link component={RouterLink} to="/requests/new">New request</Link>}

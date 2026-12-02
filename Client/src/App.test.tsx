@@ -73,8 +73,9 @@ describe('request list navigation', () => {
 
         expect(screen.getByRole('heading', {name: 'All Requests'})).toBeInTheDocument()
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'all', 'mine')
-        fireEvent.click(screen.getByRole('link', {name: 'Pending Requests'}))
-        expect(await screen.findByRole('heading', {name: 'Pending Requests'})).toBeInTheDocument()
+        const pendingLabel = role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'
+        fireEvent.click(screen.getByRole('link', {name: pendingLabel}))
+        expect(await screen.findByRole('heading', {name: pendingLabel})).toBeInTheDocument()
         expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'submitted', role === 'Administrator' ? 'all' : 'mine')
         fireEvent.click(screen.getByRole('link', {name: 'Processed Requests'}))
         expect(await screen.findByRole('heading', {name: 'Processed Requests'})).toBeInTheDocument()

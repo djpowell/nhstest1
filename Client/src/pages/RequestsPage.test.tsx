@@ -74,6 +74,14 @@ describe('RequestsPage', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument()
     })
 
+    it('shows the outstanding empty message for administrators', async () => {
+        fetchRequestsMock.mockResolvedValue([])
+        render(<MemoryRouter><RequestsPage status="submitted" administrator /></MemoryRouter>)
+
+        expect(screen.getByRole('heading', {name: 'Outstanding Requests'})).toBeInTheDocument()
+        expect(await screen.findByText('You have no outstanding requests.')).toBeInTheDocument()
+    })
+
     it.each([false, true])('renders summary columns for administrator=%s', async administrator => {
         render(<MemoryRouter><RequestsPage status="submitted" administrator={administrator} /></MemoryRouter>)
 
