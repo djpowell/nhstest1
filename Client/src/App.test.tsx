@@ -72,7 +72,7 @@ describe('request list navigation', () => {
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'submitted', 'mine')
     })
     it.each([
-        ['/requests', 'All Requests'],
+        ['/requests', 'Request History'],
         ['/requests/pending', 'Pending Requests'],
         ['/requests/processed', 'Processed Requests'],
         ['/requests/new', 'New request'],
@@ -94,8 +94,8 @@ describe('request list navigation', () => {
         })
         render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
 
-        expect(screen.getByRole('heading', {name: 'All Requests'})).toBeInTheDocument()
-        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'All Requests'})])
+        expect(screen.getByRole('heading', {name: 'Request History'})).toBeInTheDocument()
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'Request History'})])
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'all', 'mine')
         const pendingLabel = role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'
         fireEvent.click(screen.getByRole('link', {name: pendingLabel}))
