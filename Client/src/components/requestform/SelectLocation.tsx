@@ -122,7 +122,7 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
         : [];
 
     return <Table><TableBody>
-        <TableRow><TableCell>
+        <TableRow><TableCell component="th" scope="row">Region</TableCell><TableCell>
         {regionsError && <Alert severity="error">{regionsError}</Alert>}
         <Autocomplete
             options={regions}
@@ -149,7 +149,7 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             renderInput={params => <TextField {...params} label="Region" />}
         />
         </TableCell></TableRow>
-        <TableRow><TableCell>
+        <TableRow><TableCell component="th" scope="row">Site</TableCell><TableCell>
         {value.regionId !== null && sitesError && <Alert severity="error">{sitesError}</Alert>}
         <Autocomplete
             options={availableSites}
@@ -176,7 +176,7 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             renderInput={params => <TextField {...params} label="Site" />}
         />
         </TableCell></TableRow>
-        <TableRow><TableCell>
+        <TableRow><TableCell component="th" scope="row">Building</TableCell><TableCell>
         {value.regionId !== null && value.siteId !== null && buildingsError &&
             <Alert severity="error">{buildingsError}</Alert>}
         <Autocomplete

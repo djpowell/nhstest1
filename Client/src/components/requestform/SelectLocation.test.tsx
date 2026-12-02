@@ -15,6 +15,10 @@ it('places each location field in a separate table row without a location headin
     expect(screen.queryByRole('heading', {name: /select location/i})).not.toBeInTheDocument()
     const rows = within(screen.getByRole('table')).getAllByRole('row')
     expect(rows).toHaveLength(3)
+    for (const [index, label] of ['Region', 'Site', 'Building'].entries()) {
+        expect(within(rows[index]).getAllByRole('rowheader')[0]).toHaveTextContent(label)
+        expect(rows[index].firstElementChild).toHaveAttribute('scope', 'row')
+    }
     expect(within(rows[0]).getByRole('combobox', {name: 'Region'})).toBeInTheDocument()
     expect(within(rows[1]).getByRole('combobox', {name: 'Site'})).toBeDisabled()
     expect(within(rows[2]).getByRole('combobox', {name: /Building/})).toBeDisabled()
