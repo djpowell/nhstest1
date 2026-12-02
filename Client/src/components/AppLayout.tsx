@@ -36,7 +36,7 @@ export default function AppLayout() {
                         </Typography>
                     )}
                 </Toolbar>
-                <Toolbar>
+                {pathname !== '/login' && <Toolbar>
                     <Box component="nav" aria-label="Main navigation" sx={{ width: '100%', minWidth: 0 }}>
                         <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
@@ -79,10 +79,10 @@ export default function AppLayout() {
                             </Stack>
                         </Stack>
                     </Box>
-                </Toolbar>
+                </Toolbar>}
             </AppBar>
             <Toolbar />
-            <Toolbar />
+            {pathname !== '/login' && <Toolbar />}
             <Container sx={{ py: 4 }}>
                 {logoutError && <Alert severity="error" sx={{ mb: 2 }}>Could not sign out. Please try again.</Alert>}
                 <Box component="main">

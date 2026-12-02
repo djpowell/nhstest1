@@ -19,7 +19,7 @@ const user = {
 const signOut = vi.fn(async () => undefined)
 const useSessionMock = vi.mocked(useSession)
 
-function renderLayout(session: SessionState) {
+function renderLayout(session: SessionState, path = '/') {
     useSessionMock.mockReturnValue({
         session,
         signIn: vi.fn(async () => user),
@@ -27,7 +27,7 @@ function renderLayout(session: SessionState) {
     })
 
     return render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
             <Routes>
                 <Route element={<AppLayout />}>
                     <Route index element={<div>Home</div>} />
@@ -44,6 +44,13 @@ afterEach(() => {
 })
 
 describe('AppLayout', () => {
+    it('hides the navigation bar on the login page', () => {
+        renderLayout({status: 'signedOut'}, '/login')
+
+        expect(screen.getByText('Login page')).toBeInTheDocument()
+        expect(screen.getByText('MPFT Clinic Space')).toBeInTheDocument()
+        expect(screen.queryByRole('navigation', {name: 'Main navigation'})).not.toBeInTheDocument()
+    })
     it.each([
         ['Administrator', 'Administer Clinical Space Request Approvals'],
         ['Requester', 'Request Clinical Spaces'],
