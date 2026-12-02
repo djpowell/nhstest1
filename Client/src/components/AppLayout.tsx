@@ -62,7 +62,19 @@ export default function AppLayout() {
                             </Stack>
                             <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
                                 {session.status === 'signedIn' ? (
-                                    <Button onClick={handleSignOut} disabled={isSigningOut}>Sign out</Button>
+                                    <>
+                                        <Stack spacing={0} sx={{ minWidth: 0, maxWidth: { xs: '5rem', sm: '12rem' } }}>
+                                            <Typography component="span" variant="subtitle2" noWrap title={session.user.name}
+                                                        sx={{ fontWeight: 600, lineHeight: 1.2 }}>
+                                                {session.user.name}
+                                            </Typography>
+                                            <Typography component="span" variant="caption" noWrap title={`Role: ${session.user.role}`}
+                                                        sx={{ color: 'text.secondary', lineHeight: 1.2 }}>
+                                                Role: {session.user.role}
+                                            </Typography>
+                                        </Stack>
+                                        <Button onClick={handleSignOut} disabled={isSigningOut}>Sign out</Button>
+                                    </>
                                 ) : <Link component={RouterLink} to="/login">Login</Link>}
                             </Stack>
                         </Stack>

@@ -51,8 +51,8 @@ describe('AppLayout', () => {
         renderLayout({status: 'signedIn', user: {...user, role}})
 
         expect(screen.getByText(label)).toBeInTheDocument()
-        expect(screen.queryByText('Test User')).not.toBeInTheDocument()
-        expect(screen.queryByText(`Role: ${role}`)).not.toBeInTheDocument()
+        expect(screen.getByText('Test User')).toBeInTheDocument()
+        expect(screen.getByText(`Role: ${role}`)).toBeInTheDocument()
     })
 
     it('shows the login link when signed out', () => {
@@ -60,6 +60,7 @@ describe('AppLayout', () => {
 
         expect(screen.getByRole('link', {name: 'Login'})).toBeInTheDocument()
         expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.queryByText('Test User')).not.toBeInTheDocument()
         expect(screen.queryByText('Administer Clinical Space Request Approvals')).not.toBeInTheDocument()
         expect(screen.queryByText('Request Clinical Spaces')).not.toBeInTheDocument()
     })
