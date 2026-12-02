@@ -9,6 +9,9 @@ import {decideRequest, fetchRequest, RequestDecisionError} from '../api/request.
 import type {User} from '../api/user.ts'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 import RequestDetailsPage from './RequestDetailsPage.tsx'
+import RequestsPage from './RequestsPage.tsx'
+
+vi.mock('../api/requests.ts', () => ({fetchRequests: vi.fn().mockResolvedValue([])}))
 
 vi.mock('../api/request.ts', async importOriginal => ({
     ...await importOriginal<typeof import('../api/request.ts')>(),
@@ -160,17 +163,23 @@ describe('RequestDetailsPage', () => {
         expect(screen.getByRole('heading', {name: 'Requests list'})).toBeInTheDocument()
     })
 
-    it('reloads and displays the approved status after a successful decision', async () => {
-        fetchRequestMock
-            .mockResolvedValueOnce(createRequest(1, 'Submitted'))
-            .mockResolvedValueOnce(createRequest(2, 'Approved'))
-        renderPage(administrator)
-
-        fireEvent.click(await screen.findByRole('button', {name: 'Accept'}))
-
-        expect(decideRequestMock).toHaveBeenCalledWith('42', 'accept')
-        expect(await screen.findByText('Approved')).toBeInTheDocument()
-        expect(screen.queryByRole('button', {name: 'Accept'})).not.toBeInTheDocument()
+    it.each([
+        ['Accept', 'accept', '/requests/pending?filter=test', 'Outstanding Requests'],
+        ['Reject', 'reject', '/requests/processed', 'Processed Requests'],
+        ['Accept', 'accept', '/requests', 'Request History']
+    ])('returns to %s origin after %s', async (button, decision, origin, heading) => {
+        render(<MemoryRouter initialEntries={[{pathname: '/requests/42', state: {returnTo: origin}}]}>
+            <Routes>
+                <Route path="/requests/:requestId" element={<RequestDetailsPage user={administrator}/>}/>
+                <Route path="/requests" element={<RequestsPage/>}/>
+                <Route path="/requests/pending" element={<RequestsPage status="submitted" administrator/>}/>
+                <Route path="/requests/processed" element={<RequestsPage status="decided" administrator/>}/>
+            </Routes>
+        </MemoryRouter>)
+        fireEvent.click(await screen.findByRole('button', {name: button}))
+        expect(decideRequestMock).toHaveBeenCalledWith('42', decision)
+        expect(await screen.findByRole('heading', {name: heading})).toBeInTheDocument()
+        expect(screen.getByRole('alert')).toHaveTextContent('Request processed - an email has been sent to requester@example.com')
     })
 
     it('shows an actionable error when a decision fails', async () => {
@@ -219,6 +228,6 @@ describe('RequestDetailsPage', () => {
         expect(decideRequestMock).toHaveBeenCalledOnce()
 
         await act(async () => finishDecision?.())
-        expect(await screen.findByText('Approved')).toBeInTheDocument()
+        expect(await screen.findByRole('heading', {name: 'Requests list'})).toBeInTheDocument()
     })
 })

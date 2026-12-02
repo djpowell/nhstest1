@@ -2,7 +2,7 @@
 import {Box, Button, Typography} from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import CloseIcon from '@mui/icons-material/Close'
-import {Link, useParams} from 'react-router'
+import {Link, useLocation, useNavigate, useParams} from 'react-router'
 import {decideRequest, fetchRequest, RequestDecisionError, type RequestDecision} from '../api/request.ts'
 import type {User} from '../api/user.ts'
 import BottomActionBar from '../components/BottomActionBar.tsx'
@@ -18,6 +18,11 @@ export default function RequestDetailsPage({user}: {user: User}) {
     const [reloadVersion, setReloadVersion] = useState(0)
     const isDecidingRef = useRef(false)
     const {requestId} = useParams()
+    const location = useLocation()
+    const navigate = useNavigate()
+    const origin = (location.state as {returnTo?: unknown} | null)?.returnTo
+    const returnTo = typeof origin === 'string' && /^\/requests(?:\/pending|\/processed)?(?:[?#]|$)/.test(origin)
+        ? origin : '/requests'
 
     useEffect(() => {
         const controller = new AbortController()
@@ -48,7 +53,7 @@ export default function RequestDetailsPage({user}: {user: User}) {
     }, [requestId, reloadVersion])
 
     const handleDecision = async (decision: RequestDecision) => {
-        if (!requestId || isDecidingRef.current) return
+        if (!requestId || !request || request.spaceRequestId.toString() !== requestId || isDecidingRef.current) return
 
         isDecidingRef.current = true
         setIsDeciding(true)
@@ -57,9 +62,7 @@ export default function RequestDetailsPage({user}: {user: User}) {
 
         try {
             await decideRequest(requestId, decision)
-            setRequest(undefined)
-            setLoading(true)
-            setReloadVersion(version => version + 1)
+            navigate(returnTo, {replace: true, state: {requesterEmail: request.user.email}})
         } catch (decisionFailure) {
             if (decisionFailure instanceof RequestDecisionError && decisionFailure.status === 409) {
                 setDecisionError(decisionFailure.message)

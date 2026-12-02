@@ -4,7 +4,7 @@ import {cleanup, fireEvent, render, screen, within} from '@testing-library/react
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import dayjs from 'dayjs'
-import {MemoryRouter, Route, Routes, useParams} from 'react-router'
+import {MemoryRouter, Route, Routes, useLocation, useParams} from 'react-router'
 import {fetchRequests} from '../api/requests.ts'
 import RequestsPage from './RequestsPage.tsx'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
@@ -62,6 +62,20 @@ afterEach(() => {
 })
 
 describe('RequestsPage', () => {
+    it('dismisses the success alert without changing the list URL', async () => {
+        function LocationDisplay() {
+            const location = useLocation()
+            return <div>{location.pathname + location.search + location.hash}</div>
+        }
+        render(<MemoryRouter initialEntries={[{pathname: '/requests', search: '?filter=test', hash: '#list', state: {requesterEmail: 'requester@example.com'}}]}>
+            <RequestsPage/><LocationDisplay/>
+        </MemoryRouter>)
+        expect(screen.getByRole('alert')).toHaveTextContent('Request processed - an email has been sent to requester@example.com')
+        fireEvent.click(screen.getByRole('button', {name: 'Close'}))
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.getByText('/requests?filter=test#list')).toBeInTheDocument()
+        await screen.findByRole('table')
+    })
     it.each([
         ['all', 'current'],
         ['submitted', 'pending'],
@@ -105,10 +119,11 @@ describe('RequestsPage', () => {
 
         function Details() {
             const {requestId} = useParams()
-            return <div>Request {requestId}</div>
+            const location = useLocation()
+            return <div>Request {requestId}: {location.state.returnTo}</div>
         }
 
-        render(<MemoryRouter initialEntries={['/requests']}>
+        render(<MemoryRouter initialEntries={['/requests?filter=test#list']}>
             <Routes>
                 <Route path="/requests" element={<RequestsPage />} />
                 <Route path="/requests/:requestId" element={<Details />} />
@@ -117,6 +132,6 @@ describe('RequestsPage', () => {
 
         const links = await screen.findAllByRole('link', {name: 'View'})
         fireEvent.click(links[1])
-        expect(screen.getByText('Request 42')).toBeInTheDocument()
+        expect(screen.getByText('Request 42: /requests?filter=test#list')).toBeInTheDocument()
     })
 })

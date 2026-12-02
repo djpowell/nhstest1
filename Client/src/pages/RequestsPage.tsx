@@ -1,5 +1,5 @@
 ﻿import {useEffect, useState} from 'react'
-import {Button, 
+import {Alert, Button, 
     Table,
     TableBody,
     TableCell,
@@ -10,12 +10,13 @@ import {Button,
 } from '@mui/material'
 import {fetchRequests, type RequestListStatus} from '../api/requests'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
-import {Link} from 'react-router'
+import {Link, useLocation, useNavigate} from 'react-router'
 import DateFriendly from '../components/util/DateFriendly.tsx'
 
 // TODO have a separate type for the minimal details shown on the requests list
 
 function RequestTable({requests, administrator}: {requests: StructuredRequestDetails[], administrator: boolean}) {
+    const location = useLocation()
     return <TableContainer>
         <Table>
             <TableHead sx={{'& .MuiTableCell-head': {fontWeight: 700}}}>
@@ -37,7 +38,8 @@ function RequestTable({requests, administrator}: {requests: StructuredRequestDet
                         <TableCell><DateFriendly date={request.requestDates.startDate} format="L LT" /></TableCell>
                         <TableCell><DateFriendly date={request.requestDates.endDate} format="L LT" /></TableCell>
                         <TableCell>
-                            <Button variant="contained" component={Link} to={`/requests/${request.spaceRequestId}`}>View</Button>
+                            <Button variant="contained" component={Link} to={`/requests/${request.spaceRequestId}`}
+                                    state={{returnTo: location.pathname + location.search + location.hash}}>View</Button>
                         </TableCell>
                     </TableRow>))
                 }
@@ -47,6 +49,9 @@ function RequestTable({requests, administrator}: {requests: StructuredRequestDet
 }
 
 export default function RequestsPage({status = 'all', administrator = false}: {status?: RequestListStatus, administrator?: boolean}) {
+    const location = useLocation()
+    const navigate = useNavigate()
+    const requesterEmail = (location.state as {requesterEmail?: string} | null)?.requesterEmail
     const [requests, setRequests] = useState<StructuredRequestDetails[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -73,6 +78,9 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
     return (
         <>
             <Typography component="h1" variant="h5" sx={{mb: 2}}>{status === 'all' ? 'Request History' : status === 'submitted' ? administrator ? 'Outstanding Requests' : 'Pending Requests' : 'Processed Requests'}</Typography>
+            {requesterEmail && <Alert severity="success" sx={{mb: 2}} onClose={() => navigate(location.pathname + location.search + location.hash, {replace: true, state: null})}>
+                Request processed - an email has been sent to {requesterEmail}
+            </Alert>}
             {loading &&
                 <Typography>Loading...</Typography>}
             {error &&
