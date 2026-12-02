@@ -43,11 +43,11 @@ export default function AppLayout() {
                                         {label}
                                     </Button>
                                 ) : (
-                                    <Link key={to} component={RouterLink} to={to}
-                                          aria-current={pathname === to ? 'page' : undefined}
-                                          sx={pathname === to ? { fontWeight: 700, textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
+                                    <Button key={to} component={RouterLink} to={to} variant="text"
+                                            aria-current={pathname === to ? 'page' : undefined}
+                                            sx={pathname === to ? { fontWeight: 700, textDecoration: 'underline', textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
                                         {label}
-                                    </Link>
+                                    </Button>
                                 ))}
                             </Stack>
                             <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
