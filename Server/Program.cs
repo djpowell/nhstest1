@@ -90,6 +90,7 @@ if (string.IsNullOrWhiteSpace(fromAddress))
 
 var contentRootPath = builder.Environment.ContentRootPath;
 var emailFolder = Path.GetFullPath(folder, contentRootPath);
+Console.WriteLine($"Email folder: {emailFolder}");
 Directory.CreateDirectory(emailFolder); // create email folder if it doesn't exist
 
 builder.Services.AddSingleton<IEmailService>(new FolderEmailService(emailFolder, fromName, fromAddress));
