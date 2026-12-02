@@ -5,7 +5,7 @@
 
 ## Description
 
-TODO add description of project
+This project is an implementation of the MPFT Clinic Space exercise.  A web service for allowing users to book clinic facilities, and for administrators to approve or reject requests.
 
 ## Installation
 
