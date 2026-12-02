@@ -45,7 +45,8 @@
 
 ## AI Usage
 
-- While I designed the application myself, I did make use of AI to do some boilerplate tasks, such as refactoring the duplication in the request holding objects, working with unfamiliar controls and APIs, like the integration of the bespoke User database for authentication and CSRF, etc.
+- While I designed the application myself, I did make use of AI to do some boilerplate tasks, such as refactoring the duplication in the request holding objects, working with unfamiliar controls and APIs, like the integration of the bespoke User database for authentication and CSRF, etc.  I also made use of it to write some of the technical notes, and install instructions.
+
 
 ## Links
 
