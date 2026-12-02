@@ -64,7 +64,14 @@ describe('SelectDates duration', () => {
     it('rejects reversed dates', () => {
         renderDuration('2025-02-03T12:30', '2025-02-01T10:15')
 
-        expect(screen.getByText('Invalid duration')).toBeInTheDocument()
+        expect(screen.getByRole('alert')).toHaveTextContent('Ensure that the end date is after the start date')
+        expect(screen.getByRole('row', {name: /Duration/})).toContainElement(screen.getByRole('alert'))
+    })
+
+    it('rejects equal dates', () => {
+        renderDuration('2025-02-01T10:15', '2025-02-01T10:15')
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Ensure that the end date is after the start date')
     })
 
     it('shows zero minutes for durations under one minute', () => {
@@ -73,11 +80,12 @@ describe('SelectDates duration', () => {
         expect(screen.getByText('0 minutes')).toBeInTheDocument()
     })
 
-    it('explains the minimum booking duration', () => {
+    it('does not show an error or the old guidance for a valid interval', () => {
         renderDuration('2025-02-01T10:15', '2025-02-01T11:15')
 
-        expect(screen.getByText('Choose valid start and end dates; bookings must be at least one minute long.'))
-            .toBeInTheDocument()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        expect(screen.queryByText('Choose valid start and end dates; bookings must be at least one minute long.'))
+            .not.toBeInTheDocument()
     })
 
     it('counts a spring-forward calendar day as one day', () => {

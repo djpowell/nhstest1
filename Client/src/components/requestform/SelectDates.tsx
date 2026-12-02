@@ -14,6 +14,9 @@ interface SelectDatesProps {
 }
 
 export default function SelectDates({user, value, onChange, onValidationError}: SelectDatesProps) {
+    const invalidOrder = value.startDate?.isValid() && value.endDate?.isValid() &&
+        !value.endDate.isAfter(value.startDate)
+
     return <Table>
         <TableBody>
             <TableRow>
@@ -57,12 +60,9 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
             <TableRow>
                 <TableCell component="th">Duration</TableCell>
                 <TableCell component="td">
-                    <TimeDuration startDate={value.startDate} endDate={value.endDate}/>
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell colSpan={2}>
-                    <Typography variant="body2">Choose valid start and end dates; bookings must be at least one minute long.</Typography>
+                    {invalidOrder
+                        ? <Typography role="alert" color="error">Ensure that the end date is after the start date</Typography>
+                        : <TimeDuration startDate={value.startDate} endDate={value.endDate}/>}
                 </TableCell>
             </TableRow>
         </TableBody>
