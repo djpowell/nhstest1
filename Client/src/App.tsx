@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { Alert } from '@mui/material'
 import AuthenticatedRoute from './components/AuthenticatedRoute'
 import AppLayout from './components/AppLayout'
@@ -22,7 +22,7 @@ export default function App() {
         <SessionProvider>
             <Routes>
                 <Route element={<AppLayout />}>
-                    <Route index element={<Navigate to="/requests/pending" replace />} />
+                    <Route index element={<AuthenticatedRoute>{user => <RequestsPage key="pending" status="submitted" administrator={user.role === 'Administrator'} />}</AuthenticatedRoute>} />
                     <Route path="login" element={<LoginPage />} />
                     <Route path="requests" element={<AuthenticatedRoute>{() => <RequestsPage />}</AuthenticatedRoute>} />
                     <Route path="requests/pending" element={<AuthenticatedRoute>{user => <RequestsPage key="pending" status="submitted" administrator={user.role === 'Administrator'} />}</AuthenticatedRoute>} />

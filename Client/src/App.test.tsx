@@ -3,13 +3,14 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
-import {MemoryRouter} from 'react-router'
+import {MemoryRouter, useLocation} from 'react-router'
 import type {ReactNode} from 'react'
 import dayjs from 'dayjs'
 import {useSession} from './auth/SessionContext'
 import type {Location, RequestDates} from './models/spaceRequest'
 import App from './App'
 import {fetchRequests} from './api/requests'
+import {submitNewRequest} from './api/request'
 
 vi.mock('./auth/SessionContext', () => ({
     SessionProvider: ({children}: {children: ReactNode}) => children,
@@ -72,9 +73,12 @@ describe('request list navigation', () => {
         render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
 
         const links = screen.getAllByRole('link').map(link => link.getAttribute('href'))
-        expect(links.slice(0, 3)).toEqual(['/requests/pending', '/requests/processed', '/requests'])
+        expect(links.slice(0, role === 'Requester' ? 4 : 3)).toEqual([
+            ...(role === 'Requester' ? ['/requests/new'] : []),
+            '/requests/pending', '/requests/processed', '/requests'
+        ])
     })
-    it('redirects the root URL to pending requests', () => {
+    it('shows pending requests at the root URL', () => {
         render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
 
         expect(screen.getByRole('heading', {name: 'Pending Requests'})).toBeInTheDocument()
@@ -126,6 +130,29 @@ afterEach(() => {
 })
 
 describe('new request navigation', () => {
+    it('returns to the root with a confirmation after submission', async () => {
+        vi.mocked(submitNewRequest).mockResolvedValueOnce(undefined)
+        function CurrentPath() {
+            return <div data-testid="path">{useLocation().pathname}</div>
+        }
+        render(<MemoryRouter initialEntries={['/requests/new']}><CurrentPath /><App /></MemoryRouter>)
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Set valid location'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.change(screen.getByRole('textbox', {name: 'Cost Code'}), {target: {value: 'CC-123'}})
+        fireEvent.change(screen.getByRole('textbox', {name: 'Budget Holder Name'}), {target: {value: 'Holder'}})
+        fireEvent.change(screen.getByRole('textbox', {name: 'Budget Holder Email'}), {target: {value: 'holder@example.com'}})
+        fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+        fireEvent.click(screen.getByRole('checkbox', {name: 'I agree to the terms above'}))
+        fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
+
+        expect((await screen.findByText('Your request has been submitted for approval')).closest('[role="alert"]')).toBeInTheDocument()
+        expect(screen.getByTestId('path')).toHaveTextContent(/^\/$/)
+        fireEvent.click(screen.getByRole('button', {name: 'Close'}))
+        expect(screen.queryByText('Your request has been submitted for approval')).not.toBeInTheDocument()
+    })
     it('denies the old User role access to the direct URL', () => {
         useSessionMock.mockReturnValue({
             session: {status: 'signedIn', user: {...user, role: 'User'}},

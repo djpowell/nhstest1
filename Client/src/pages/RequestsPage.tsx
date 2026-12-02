@@ -52,6 +52,7 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
     const location = useLocation()
     const navigate = useNavigate()
     const requesterEmail = (location.state as {requesterEmail?: string} | null)?.requesterEmail
+    const requestSubmitted = (location.state as {requestSubmitted?: boolean} | null)?.requestSubmitted
     const [requests, setRequests] = useState<StructuredRequestDetails[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -78,6 +79,9 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
     return (
         <>
             <Typography component="h1" variant="h5" sx={{mb: 2}}>{status === 'all' ? 'Request History' : status === 'submitted' ? administrator ? 'Outstanding Requests' : 'Pending Requests' : 'Processed Requests'}</Typography>
+            {requestSubmitted && <Alert severity="success" sx={{mb: 2}} onClose={() => navigate('.', {replace: true, state: null})}>
+                Your request has been submitted for approval
+            </Alert>}
             {requesterEmail && <Alert severity="success" sx={{mb: 2}} onClose={() => navigate(location.pathname + location.search + location.hash, {replace: true, state: null})}>
                 Request processed - an email has been sent to {requesterEmail}
             </Alert>}

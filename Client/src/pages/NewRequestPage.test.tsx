@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import {act, cleanup, fireEvent, render as renderComponent, screen, waitFor} from '@testing-library/react'
+import {act, cleanup, fireEvent, render as renderComponent, screen} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {Link, MemoryRouter, Route, Routes} from 'react-router'
@@ -95,6 +95,7 @@ const render = (element: ReactElement) => renderComponent(
     <MemoryRouter initialEntries={['/requests/new']}>
         <Routes>
             <Route path="/requests/new" element={element}/>
+            <Route path="/" element={<h1>Home</h1>}/>
             <Route path="/requests" element={<>
                 <h1>Requests</h1>
                 <Link to="/requests/new">New Request</Link>
@@ -169,7 +170,7 @@ describe('NewRequestPage confirmation', () => {
         expect(screen.getByRole('button', {name: 'Finish'})).toBeDisabled()
     })
 
-    it('keeps Finish disabled while submitting and after a successful submission', async () => {
+    it('keeps Finish disabled while submitting and returns home on success', async () => {
         let resolveSubmission!: () => void
         const submission = new Promise<void>(resolve => {
             resolveSubmission = resolve
@@ -199,9 +200,7 @@ describe('NewRequestPage confirmation', () => {
             await submission
         })
 
-        await waitFor(() => expect(screen.getByText('Request submitted.')).toBeInTheDocument())
-        expect(screen.getByRole('button', {name: 'Finish'})).toBeDisabled()
-        expect(screen.getByRole('button', {name: 'Requests'})).toBeEnabled()
+        expect(screen.getByRole('heading', {name: 'Home'})).toBeInTheDocument()
     })
 
     it('blocks advancing from the incomplete date step', () => {
@@ -261,7 +260,7 @@ describe('NewRequestPage confirmation', () => {
         expect(screen.getByRole('button', {name: 'Finish'})).toBeEnabled()
 
         fireEvent.click(screen.getByRole('button', {name: 'Finish'}))
-        expect(await screen.findByText('Request submitted.')).toBeInTheDocument()
+        expect(await screen.findByRole('heading', {name: 'Home'})).toBeInTheDocument()
         expect(submitNewRequestMock).toHaveBeenCalledTimes(2)
     })
 })

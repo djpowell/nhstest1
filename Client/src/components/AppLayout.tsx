@@ -47,8 +47,8 @@ export default function AppLayout() {
                                     </Button>
                                 ) : (
                                     <Button key={to} component={RouterLink} to={to} variant="text"
-                                            aria-current={pathname === to ? 'page' : undefined}
-                                            sx={pathname === to ? { fontWeight: 700, textDecoration: 'underline', textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
+                                            aria-current={pathname === to || (pathname === '/' && to === '/requests/pending') ? 'page' : undefined}
+                                            sx={pathname === to || (pathname === '/' && to === '/requests/pending') ? { fontWeight: 700, textDecoration: 'underline', textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
                                         {label}
                                     </Button>
                                 ))}

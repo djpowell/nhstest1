@@ -30,7 +30,6 @@ export default function NewRequestPage({user}: {user: User}) {
     const navigate = useNavigate()
     const [activeStep, setActiveStep] = useState(0);
     const [submissionError, setSubmissionError] = useState<string | null>(null)
-    const [submissionComplete, setSubmissionComplete] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [agreementAccepted, setAgreementAccepted] = useState(false)
 
@@ -98,14 +97,13 @@ export default function NewRequestPage({user}: {user: User}) {
     };
 
     const handleFinish = async () => {
-        if (!agreementAccepted || !isRequestDraftValid || isSubmitting || submissionComplete) return
+        if (!agreementAccepted || !isRequestDraftValid || isSubmitting) return
 
         setSubmissionError(null)
-        setSubmissionComplete(false)
         setIsSubmitting(true)
         try {
             await submitNewRequest(toNewSpaceRequest(draft))
-            setSubmissionComplete(true)
+            navigate('/', {replace: true, state: {requestSubmitted: true}})
         } catch (error) {
             setSubmissionError(error instanceof Error ? error.message : 'Failed to submit request.')
         } finally {
@@ -169,11 +167,10 @@ export default function NewRequestPage({user}: {user: User}) {
             }
 
             {submissionError && <Alert severity="error">{submissionError}</Alert>}
-            {submissionComplete && <Alert severity="success">Request submitted.</Alert>}
 
             <BottomActionBar>
                 <Button disabled={isSubmitting} onClick={handleCancel}>
-                    {submissionComplete ? 'Requests' : 'Cancel'}
+                    Cancel
                 </Button>
                 <Button disabled={activeStep === 0} onClick={handleBack} sx={{ml: 'auto'}}>
                     Back
@@ -181,7 +178,7 @@ export default function NewRequestPage({user}: {user: User}) {
                 <Button
                     variant="contained"
                     onClick={handleNext}
-                    disabled={isSubmitting || submissionComplete ||
+                    disabled={isSubmitting ||
                         (activeStep === steps.length - 1 ? !agreementAccepted || !isRequestDraftValid :
                             !isCurrentStepValid)}
                 >
