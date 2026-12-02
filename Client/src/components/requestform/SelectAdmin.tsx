@@ -1,4 +1,6 @@
 ﻿import {Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
+import {useState} from "react";
+import {isValidEmailAddress} from "../../models/spaceRequest.ts";
 import type {AdminDetails} from "../../models/spaceRequest.ts";
 
 export type {AdminDetails} from "../../models/spaceRequest.ts";
@@ -9,6 +11,9 @@ interface SelectAdminProps {
 }
 
 export default function SelectAdmin({value, onChange}: SelectAdminProps) {
+    const [emailBlurred, setEmailBlurred] = useState(false)
+    const emailError = emailBlurred && Boolean(value.budgetHolderEmail.trim()) && !isValidEmailAddress(value.budgetHolderEmail)
+
     return <Table>
         <TableBody>
             <TableRow>
@@ -35,7 +40,9 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                     <TextField label="Budget Holder Email"
                                type="email"
                                required
-                               helperText="Enter an email address such as name@example.com."
+                               error={emailError}
+                               helperText={emailError ? 'Budget holder email must be valid.' : undefined}
+                               onBlur={() => setEmailBlurred(true)}
                                value={value.budgetHolderEmail}
                                onChange={event => onChange({...value, budgetHolderEmail: event.target.value})}/>
                 </TableCell>
