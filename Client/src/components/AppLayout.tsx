@@ -36,7 +36,13 @@ export default function AppLayout() {
                                     { to: '/requests', label: 'Request History' },
                                     ...(session.status === 'signedIn' && session.user.role === 'Requester'
                                         ? [{ to: '/requests/new', label: 'New request' }] : []),
-                                ].map(({ to, label }) => (
+                                ].map(({ to, label }) => to === '/requests/new' ? (
+                                    <Button key={to} component={RouterLink} to={to} variant="contained"
+                                            aria-current={pathname === to ? 'page' : undefined}
+                                            sx={pathname === to ? { textDecoration: 'underline', textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
+                                        {label}
+                                    </Button>
+                                ) : (
                                     <Link key={to} component={RouterLink} to={to}
                                           aria-current={pathname === to ? 'page' : undefined}
                                           sx={pathname === to ? { fontWeight: 700, textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
