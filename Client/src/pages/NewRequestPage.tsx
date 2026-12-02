@@ -1,5 +1,5 @@
 ﻿import {
-    Alert, Button, Step, StepLabel, Stepper, Typography
+    Alert, Box, Button, Step, StepLabel, Stepper, Typography
 } from '@mui/material'
 
 import {useState} from "react";
@@ -123,16 +123,17 @@ export default function NewRequestPage({user}: {user: User}) {
 
     return (
         <>
-            <Typography component="h1" variant="h4">New Request</Typography>
-            <Typography>TODO</Typography>
-
-            <Stepper activeStep={activeStep}>
-                {steps.map((label) => (
-                    <Step key={label}>
-                        <StepLabel>{label}</StepLabel>
-                    </Step>
-                ))}
-            </Stepper>
+            <Typography component="h1" variant="h5" sx={{mb: 2}}>New Request</Typography>
+            <Box role="region" aria-label="Request progress" tabIndex={0}
+                 sx={{overflowX: 'auto', pt: {xs: 1, sm: 2}, pb: {xs: 3, sm: 4}}}>
+                <Stepper activeStep={activeStep} sx={{minWidth: 680}}>
+                    {steps.map((label) => (
+                        <Step key={label}>
+                            <StepLabel>{label}</StepLabel>
+                        </Step>
+                    ))}
+                </Stepper>
+            </Box>
 
             {/* (Show User Info and) Select value */}
 

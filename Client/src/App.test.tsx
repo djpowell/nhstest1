@@ -15,7 +15,7 @@ vi.mock('./auth/SessionContext', () => ({
     SessionProvider: ({children}: {children: ReactNode}) => children,
     useSession: vi.fn()
 }))
-vi.mock('./api/request.ts', () => ({submitNewRequest: vi.fn()}))
+vi.mock('./api/request.ts', () => ({submitNewRequest: vi.fn(), fetchRequest: vi.fn(() => Promise.reject(new Error('Not found')))}))
 vi.mock('./api/requests', () => ({fetchRequests: vi.fn()}))
 vi.mock('./components/requestform/SelectDates.tsx', () => ({
     default: ({onChange, onValidationError}: {
@@ -63,6 +63,21 @@ beforeEach(() => {
 })
 
 describe('request list navigation', () => {
+    it.each([
+        ['/requests', 'All Requests'],
+        ['/requests/pending', 'Pending Requests'],
+        ['/requests/processed', 'Processed Requests'],
+        ['/requests/new', 'New request'],
+    ])('marks only %s as current', (path, name) => {
+        render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name})])
+    })
+
+    it.each(['/requests/123', '/missing'])('does not select a request link on %s', path => {
+        render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+        expect(screen.queryAllByRole('link', {current: 'page'})).toHaveLength(0)
+    })
+
     it.each(['Requester', 'Administrator'])('loads the appropriate lists for %s', async role => {
         useSessionMock.mockReturnValue({
             session: {status: 'signedIn', user: {...user, role}},
@@ -72,13 +87,16 @@ describe('request list navigation', () => {
         render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
 
         expect(screen.getByRole('heading', {name: 'All Requests'})).toBeInTheDocument()
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'All Requests'})])
         expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'all', 'mine')
         const pendingLabel = role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'
         fireEvent.click(screen.getByRole('link', {name: pendingLabel}))
         expect(await screen.findByRole('heading', {name: pendingLabel})).toBeInTheDocument()
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: pendingLabel})])
         expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'submitted', role === 'Administrator' ? 'all' : 'mine')
         fireEvent.click(screen.getByRole('link', {name: 'Processed Requests'}))
         expect(await screen.findByRole('heading', {name: 'Processed Requests'})).toBeInTheDocument()
+        expect(screen.getAllByRole('link', {current: 'page'})).toEqual([screen.getByRole('link', {name: 'Processed Requests'})])
         expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'decided', role === 'Administrator' ? 'all' : 'mine')
     })
 })
@@ -99,6 +117,7 @@ describe('new request navigation', () => {
         render(<MemoryRouter initialEntries={['/requests/new']}><App /></MemoryRouter>)
 
         expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.queryAllByRole('link', {current: 'page'})).toHaveLength(0)
         expect(screen.getByText('Only requesters can create a new request.')).toBeInTheDocument()
     })
     it('does not show the link or form to administrators visiting the direct URL', () => {
@@ -111,6 +130,7 @@ describe('new request navigation', () => {
         render(<MemoryRouter initialEntries={['/requests/new']}><App /></MemoryRouter>)
 
         expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
+        expect(screen.queryAllByRole('link', {current: 'page'})).toHaveLength(0)
         expect(screen.queryByRole('button', {name: 'Set valid dates'})).not.toBeInTheDocument()
         expect(screen.getByText('Only requesters can create a new request.')).toBeInTheDocument()
     })

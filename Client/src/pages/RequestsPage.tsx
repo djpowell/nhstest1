@@ -72,7 +72,7 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
 
     return (
         <>
-            <Typography component="h1" variant="h4">{status === 'all' ? 'All Requests' : status === 'submitted' ? administrator ? 'Outstanding Requests' : 'Pending Requests' : 'Processed Requests'}</Typography>
+            <Typography component="h1" variant="h5" sx={{mb: 2}}>{status === 'all' ? 'All Requests' : status === 'submitted' ? administrator ? 'Outstanding Requests' : 'Pending Requests' : 'Processed Requests'}</Typography>
             {loading &&
                 <Typography>Loading...</Typography>}
             {error &&

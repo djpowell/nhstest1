@@ -87,7 +87,7 @@ export default function RequestDetailsPage({user}: {user: User}) {
 
     return (
         <>
-            <Typography component="h1" variant="h4">Request Details</Typography>
+            <Typography component="h1" variant="h5" sx={{mb: 2}}>Request Details</Typography>
             {isLoading && <Typography>Loading...</Typography>}
             {error && <Typography role="alert" color="error">{error}</Typography>}
             {decisionError && <Typography role="alert" color="error">{decisionError}</Typography>}

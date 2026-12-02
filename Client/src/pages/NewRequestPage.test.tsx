@@ -107,6 +107,23 @@ beforeEach(() => {
     submitNewRequestMock.mockResolvedValue(undefined)
 })
 
+it('keeps progress above the form and updates it when moving between steps', () => {
+    render(<NewRequestPage user={user}/>)
+
+    expect(screen.getByRole('heading', {name: 'New Request', level: 1})).toBeInTheDocument()
+    const progress = screen.getByRole('region', {name: 'Request progress'})
+    expect(progress.compareDocumentPosition(screen.getByRole('button', {name: 'Set valid dates'})) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByText('Select Dates')).toHaveClass('Mui-active')
+    expect(screen.getByRole('button', {name: 'Back'})).toBeDisabled()
+    expect(screen.getByRole('button', {name: 'Cancel'})).toBeEnabled()
+
+    fireEvent.click(screen.getByRole('button', {name: 'Set valid dates'}))
+    fireEvent.click(screen.getByRole('button', {name: 'Next'}))
+    expect(screen.getByText('Select Location')).toHaveClass('Mui-active')
+    fireEvent.click(screen.getByRole('button', {name: 'Back'}))
+    expect(screen.getByText('Select Dates')).toHaveClass('Mui-active')
+})
+
 afterEach(() => {
     cleanup()
     vi.clearAllMocks()

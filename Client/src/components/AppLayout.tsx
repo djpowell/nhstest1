@@ -1,11 +1,12 @@
 ﻿import { Alert, AppBar, Box, Button, Container, Link, Stack, Toolbar, Typography } from '@mui/material'
-import { Link as RouterLink, Outlet, useNavigate } from 'react-router'
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useState } from 'react'
 import { useSession } from '../auth/SessionContext'
 
 export default function AppLayout() {
     const { session, signOut } = useSession()
     const navigate = useNavigate()
+    const { pathname } = useLocation()
     const [logoutError, setLogoutError] = useState(false)
     const [isSigningOut, setIsSigningOut] = useState(false)
 
@@ -30,11 +31,19 @@ export default function AppLayout() {
                         <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                 <Link component={RouterLink} to="/">Launch</Link>
-                                <Link component={RouterLink} to="/requests">All Requests</Link>
-                                <Link component={RouterLink} to="/requests/pending">{session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests'}</Link>
-                                <Link component={RouterLink} to="/requests/processed">Processed Requests</Link>
-                                {session.status === 'signedIn' && session.user.role === 'Requester' &&
-                                    <Link component={RouterLink} to="/requests/new">New request</Link>}
+                                {[
+                                    { to: '/requests', label: 'All Requests' },
+                                    { to: '/requests/pending', label: session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests' },
+                                    { to: '/requests/processed', label: 'Processed Requests' },
+                                    ...(session.status === 'signedIn' && session.user.role === 'Requester'
+                                        ? [{ to: '/requests/new', label: 'New request' }] : []),
+                                ].map(({ to, label }) => (
+                                    <Link key={to} component={RouterLink} to={to}
+                                          aria-current={pathname === to ? 'page' : undefined}
+                                          sx={pathname === to ? { fontWeight: 700, textDecorationThickness: '3px', textUnderlineOffset: '4px' } : undefined}>
+                                        {label}
+                                    </Link>
+                                ))}
                             </Stack>
                             <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
                                 {session.status === 'signedIn' ? (
