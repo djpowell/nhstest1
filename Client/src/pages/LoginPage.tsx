@@ -46,30 +46,35 @@ export default function LoginPage() {
     }
 
     return (
-        <Stack component="form" aria-label="Sign in" spacing={2} onSubmit={handleSubmit} noValidate sx={{ maxWidth: 420, mx: 'auto' }}>
-            <Typography component="h1" variant="h5">Sign in</Typography>
-            {error && <Alert severity="error">{error}</Alert>}
-            <TextField
-                label="Email"
-                type="email"
-                autoComplete="email"
-                required
-                fullWidth
-                value={email}
-                onChange={event => setEmail(event.target.value)}
-            />
-            <TextField
-                label="Password"
-                type="password"
-                autoComplete="current-password"
-                required
-                fullWidth
-                value={password}
-                onChange={event => setPassword(event.target.value)}
-            />
-            <Button type="submit" variant="contained" disabled={isSubmitting}>
-                {isSubmitting ? 'Signing in…' : 'Sign in'}
-            </Button>
+        <Stack spacing={4} sx={{ maxWidth: 420, mx: 'auto', mt: 4 }}>
+            <Typography>
+                MPFT Clinic Space is a service that allows users to submit requests for clinical spaces, and for administrators to approve requests.
+            </Typography>
+            <Stack component="form" aria-label="Sign in" spacing={2} onSubmit={handleSubmit} noValidate>
+                <Typography component="h1" variant="h5">Sign in</Typography>
+                {error && <Alert severity="error">{error}</Alert>}
+                <TextField
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    fullWidth
+                    value={email}
+                    onChange={event => setEmail(event.target.value)}
+                />
+                <TextField
+                    label="Password"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    fullWidth
+                    value={password}
+                    onChange={event => setPassword(event.target.value)}
+                />
+                <Button type="submit" variant="contained" disabled={isSubmitting}>
+                    {isSubmitting ? 'Signing in…' : 'Sign in'}
+                </Button>
+            </Stack>
         </Stack>
     )
 }
