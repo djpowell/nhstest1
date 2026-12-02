@@ -109,9 +109,7 @@ The client tests use Vitest. The server tests use an in-memory database and do n
 
 ### Manual testing
 
-TODO
-
-- TODO describe how email can be tested manually
+[Manual Testing](docs/TESTING.md)
 
 
 ## Links
