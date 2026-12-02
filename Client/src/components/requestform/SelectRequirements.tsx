@@ -1,5 +1,6 @@
-﻿import {Checkbox, FormControlLabel, Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
+﻿import {Checkbox, FormControlLabel, TextField} from "@mui/material";
 import type {Requirements} from "../../models/spaceRequest.ts";
+import {FormRow, FormRows} from "./FormRows.tsx";
 
 export type {Requirements} from "../../models/spaceRequest.ts";
 
@@ -9,27 +10,18 @@ interface SelectRequirementsProps {
 }
 
 export default function SelectRequirements({value, onChange}: SelectRequirementsProps) {
-    return <Table>
-        <TableBody>
-            <TableRow>
-                <TableCell component="th">Sink Required</TableCell>
-                <TableCell component="td">
-                    <FormControlLabel control={<Checkbox defaultChecked 
+    return <FormRows>
+            <FormRow label="Sink Required">
+                    <FormControlLabel sx={{m: 0, maxWidth: '100%'}} control={<Checkbox defaultChecked 
                                                          checked={value.sinkRequired}
                                                          onChange={e => onChange({...value, sinkRequired: e.target.checked})}/>} label="Sink Required"/>
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Clinical Couch Required</TableCell>
-                <TableCell component="td">
-                    <FormControlLabel control={<Checkbox defaultChecked
+            </FormRow>
+            <FormRow label="Clinical Couch Required">
+                    <FormControlLabel sx={{m: 0, maxWidth: '100%'}} control={<Checkbox defaultChecked
                                                          checked={value.couchRequired}
                                                          onChange={e => onChange({...value, couchRequired: e.target.checked})}/>} label="Clinical Couch Required"/>
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Additional Requirements</TableCell>
-                <TableCell component="td">
+            </FormRow>
+            <FormRow label="Additional Requirements">
                     <TextField
                         label="Additional Requirements"
                         multiline
@@ -39,8 +31,6 @@ export default function SelectRequirements({value, onChange}: SelectRequirements
                         minRows={3}
                         maxRows={8}
                     />
-                </TableCell>
-            </TableRow>
-        </TableBody>
-    </Table>
+            </FormRow>
+    </FormRows>
 }

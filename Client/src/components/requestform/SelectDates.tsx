@@ -1,8 +1,9 @@
-import {Table, TableBody, TableCell, TableRow, Typography} from "@mui/material";
+import {Typography} from "@mui/material";
 import {DateTimePicker} from "@mui/x-date-pickers";
 import type {User} from "../../api/user.ts";
 import type {RequestDates} from "../../models/spaceRequest.ts";
 import TimeDuration from "../util/TimeDuration.tsx";
+import {FormRow, FormRows} from "./FormRows.tsx";
 
 export type {RequestDates} from "../../models/spaceRequest.ts";
 
@@ -17,50 +18,33 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
     const invalidOrder = value.startDate?.isValid() && value.endDate?.isValid() &&
         !value.endDate.isAfter(value.startDate)
 
-    return <Table>
-        <TableBody>
-            <TableRow>
-                <TableCell component="th">Name</TableCell>
-                <TableCell component="td">{user.name}</TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Email</TableCell>
-                <TableCell component="td">{user.email}</TableCell>
-            </TableRow>
+    return <FormRows>
+            <FormRow label="Name">{user.name}</FormRow>
+            <FormRow label="Email">{user.email}</FormRow>
             
-            <TableRow>
-                <TableCell component="th">Request Start Date</TableCell>
-                <TableCell component="td">
+            <FormRow label="Request Start Date">
                     <DateTimePicker
                         label="Start"
                         value={value.startDate}
                         onError={error => onValidationError('startDate', error !== null)}
-                        slotProps={{textField: {required: true}}}
+                        slotProps={{textField: {required: true, sx: {maxWidth: '100%'}}}}
                         onChange={v => onChange({...value, startDate: v})}
                     />
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Request End Date</TableCell>
-                <TableCell component="td">
+            </FormRow>
+            <FormRow label="Request End Date">
                     <DateTimePicker
                         label="End"
                         value={value.endDate}
                         minDateTime={value.startDate?.isValid() ? value.startDate : undefined}
                         onError={error => onValidationError('endDate', error !== null)}
-                        slotProps={{textField: {required: true}}}
+                        slotProps={{textField: {required: true, sx: {maxWidth: '100%'}}}}
                         onChange={v => onChange({...value, endDate: v})}
                     />
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Duration</TableCell>
-                <TableCell component="td">
+            </FormRow>
+            <FormRow label="Duration">
                     {invalidOrder
                         ? <Typography role="alert" color="error">Ensure that the end date is after the start date</Typography>
                         : <TimeDuration startDate={value.startDate} endDate={value.endDate}/>}
-                </TableCell>
-            </TableRow>
-        </TableBody>
-    </Table>
+            </FormRow>
+    </FormRows>
 }

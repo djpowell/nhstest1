@@ -65,7 +65,7 @@ describe('SelectDates duration', () => {
         renderDuration('2025-02-03T12:30', '2025-02-01T10:15')
 
         expect(screen.getByRole('alert')).toHaveTextContent('Ensure that the end date is after the start date')
-        expect(screen.getByRole('row', {name: /Duration/})).toContainElement(screen.getByRole('alert'))
+        expect(screen.getByText('Duration').parentElement).toContainElement(screen.getByRole('alert'))
     })
 
     it('rejects equal dates', () => {

@@ -1,7 +1,8 @@
-﻿import {Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
+﻿import {TextField} from "@mui/material";
 import {useState} from "react";
 import {isValidEmailAddress} from "../../models/spaceRequest.ts";
 import type {AdminDetails} from "../../models/spaceRequest.ts";
+import {FormRow, FormRows} from "./FormRows.tsx";
 
 export type {AdminDetails} from "../../models/spaceRequest.ts";
 
@@ -14,31 +15,22 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
     const [emailBlurred, setEmailBlurred] = useState(false)
     const emailError = emailBlurred && Boolean(value.budgetHolderEmail.trim()) && !isValidEmailAddress(value.budgetHolderEmail)
 
-    return <Table>
-        <TableBody>
-            <TableRow>
-                <TableCell component="th">Cost Code</TableCell>
-                <TableCell component="td">
+    return <FormRows>
+            <FormRow label="Cost Code">
                     <TextField label="Cost Code"
                                sx={{width: 200, maxWidth: '100%'}}
                                required
                                value={value.costCode}
                                onChange={event => onChange({...value, costCode: event.target.value})}/>
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Budget Holder Name</TableCell>
-                <TableCell component="td">
+            </FormRow>
+            <FormRow label="Budget Holder Name">
                     <TextField label="Budget Holder Name"
                                sx={{width: 200, maxWidth: '100%'}}
                                required
                                value={value.budgetHolderName}
                                onChange={event => onChange({...value, budgetHolderName: event.target.value})}/>
-                </TableCell>
-            </TableRow>
-            <TableRow>
-                <TableCell component="th">Budget Holder Email</TableCell>
-                <TableCell component="td">
+            </FormRow>
+            <FormRow label="Budget Holder Email">
                     <TextField label="Budget Holder Email"
                                sx={{width: 200, maxWidth: '100%'}}
                                type="email"
@@ -48,8 +40,6 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                                onBlur={() => setEmailBlurred(true)}
                                value={value.budgetHolderEmail}
                                onChange={event => onChange({...value, budgetHolderEmail: event.target.value})}/>
-                </TableCell>
-            </TableRow>
-        </TableBody>
-    </Table>
+            </FormRow>
+    </FormRows>
 }
