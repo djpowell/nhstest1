@@ -6,8 +6,9 @@ dayjs.extend(localizedFormat);
 
 interface DateFriendlyProps {
     date?: Dayjs | null
+    format?: string
 }
 
-export default function DateFriendly({date}: DateFriendlyProps) {
-    return date?.isValid() ? date.format('LLLL') : null;
+export default function DateFriendly({date, format = 'LLLL'}: DateFriendlyProps) {
+    return date?.isValid() ? date.format(format) : null;
 }

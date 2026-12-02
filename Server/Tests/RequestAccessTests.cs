@@ -50,6 +50,26 @@ public class RequestAccessTests
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/requests/101")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("one@example.com", "/api/requests", new[] { 104, 103, 101 })]
+    [InlineData("one@example.com", "/api/requests?scope=mine&status=submitted", new[] { 104, 101 })]
+    [InlineData("admin@example.com", "/api/requests?scope=all&status=submitted", new[] { 104, 101, 102 })]
+    [InlineData("admin@example.com", "/api/requests?scope=all&status=decided", new[] { 103 })]
+    public async Task Lists_are_ordered_by_creation_time_then_id_descending(string email, string url, int[] expected)
+    {
+        using var factory = new TestFactory();
+        await factory.SeedAsync();
+        using var client = factory.CreateClient();
+        var token = await client.GetFromJsonAsync<AntiforgeryTokenDto>("/api/auth/antiforgery");
+        using var login = new HttpRequestMessage(HttpMethod.Post, "/api/auth/login");
+        login.Headers.Add("X-CSRF-TOKEN", token!.RequestToken);
+        login.Content = JsonContent.Create(new { Email = email, Password = "password" });
+        Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(login)).StatusCode);
+
+        var requests = await client.GetFromJsonAsync<SpaceRequestDetailsDto[]>(url);
+        Assert.Equal(expected, requests!.Select(request => request.SpaceRequestId));
+    }
+
     private sealed class TestFactory : WebApplicationFactory<Program>
     {
         private readonly string databaseName = Guid.NewGuid().ToString();
@@ -81,9 +101,12 @@ public class RequestAccessTests
             }
             var building = new Building { BuildingId = 1, BuildingName = "Building", Site = new Site { SiteId = 1, SiteName = "Site", Region = new Region { RegionId = 1, RegionName = "Region" } } };
             var status = new DimStatus { StatusId = 1, StatusCaption = "Submitted" };
+            var approved = new DimStatus { StatusId = 2, StatusCaption = "Approved" };
             db.SpaceRequests.AddRange(
-                new SpaceRequest { SpaceRequestId = 101, RequesterUser = one, Building = building, Status = status },
-                new SpaceRequest { SpaceRequestId = 102, RequesterUser = two, Building = building, Status = status });
+                new SpaceRequest { SpaceRequestId = 101, RequesterUser = one, Building = building, Status = status, RequestCreatedTime = new DateTime(2025, 1, 2) },
+                new SpaceRequest { SpaceRequestId = 102, RequesterUser = two, Building = building, Status = status, RequestCreatedTime = new DateTime(2025, 1, 1) },
+                new SpaceRequest { SpaceRequestId = 103, RequesterUser = one, Building = building, Status = approved, RequestCreatedTime = new DateTime(2025, 1, 3) },
+                new SpaceRequest { SpaceRequestId = 104, RequesterUser = one, Building = building, Status = status, RequestCreatedTime = new DateTime(2025, 1, 3) });
             db.Users.Add(administrator);
             await db.SaveChangesAsync();
         }

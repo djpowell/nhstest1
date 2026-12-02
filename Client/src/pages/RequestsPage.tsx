@@ -11,24 +11,31 @@ import {Button,
 import {fetchRequests, type RequestListStatus} from '../api/requests'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 import {Link} from 'react-router'
+import DateFriendly from '../components/util/DateFriendly.tsx'
 
 // TODO have a separate type for the minimal details shown on the requests list
 
-function RequestTable({requests}: {requests: StructuredRequestDetails[]}) {
+function RequestTable({requests, administrator}: {requests: StructuredRequestDetails[], administrator: boolean}) {
     return <TableContainer>
         <Table>
             <TableHead>
                 <TableRow>
-                    <TableCell>Requested From</TableCell>
-                    <TableCell>Requested To</TableCell>
+                    <TableCell>Status</TableCell>
+                    {administrator && <TableCell>Requested by</TableCell>}
+                    <TableCell>Request Created Time</TableCell>
+                    <TableCell>Request Start Time</TableCell>
+                    <TableCell>Request End Time</TableCell>
                     <TableCell></TableCell>
                 </TableRow>
             </TableHead>
             <TableBody>
                 {requests.map(request => (
                     <TableRow key={request.spaceRequestId}>
-                        <TableCell>{request.adminDetails.costCode}</TableCell>
-                        <TableCell>{request.user.userId}</TableCell>
+                        <TableCell>{request.approvalDetails.statusCaption}</TableCell>
+                        {administrator && <TableCell>{request.user.name}</TableCell>}
+                        <TableCell><DateFriendly date={request.requestCreatedTime} format="L LT" /></TableCell>
+                        <TableCell><DateFriendly date={request.requestDates.startDate} format="L LT" /></TableCell>
+                        <TableCell><DateFriendly date={request.requestDates.endDate} format="L LT" /></TableCell>
                         <TableCell>
                             <Button variant="contained" component={Link} to={`/requests/${request.spaceRequestId}`}>View</Button>
                         </TableCell>
@@ -73,7 +80,7 @@ export default function RequestsPage({status = 'all', administrator = false}: {s
             {!loading && !error &&
                 (requests.length === 0
                     ? <Typography>You have no {status === 'all' ? 'current' : status === 'submitted' ? 'pending' : 'processed'} requests.</Typography>
-                    : <RequestTable requests={requests} />)}
+                    : <RequestTable requests={requests} administrator={administrator} />)}
         </>
     )
 }

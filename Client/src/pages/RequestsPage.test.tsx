@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {cleanup, fireEvent, render, screen, within} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import dayjs from 'dayjs'
@@ -74,13 +74,20 @@ describe('RequestsPage', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument()
     })
 
-    it('renders request list values from the structured model', async () => {
-        render(<MemoryRouter><RequestsPage /></MemoryRouter>)
+    it.each([false, true])('renders summary columns for administrator=%s', async administrator => {
+        render(<MemoryRouter><RequestsPage status="submitted" administrator={administrator} /></MemoryRouter>)
 
-        await waitFor(() => {
-            expect(screen.getByRole('cell', {name: 'CC-123'})).toBeInTheDocument()
-            expect(screen.getByRole('cell', {name: '8'})).toBeInTheDocument()
-        })
+        const table = await screen.findByRole('table')
+        const headers = within(table).getAllByRole('columnheader').map(cell => cell.textContent)
+        expect(headers).toEqual([
+            'Status', ...(administrator ? ['Requested by'] : []), 'Request Created Time',
+            'Request Start Time', 'Request End Time', ''
+        ])
+        const cells = within(table).getAllByRole('cell').map(cell => cell.textContent)
+        expect(cells).toEqual([
+            'Approved', ...(administrator ? ['Requester'] : []), '01/01/2025 10:11 AM',
+            '02/01/2025 9:30 AM', '02/01/2025 10:45 AM', 'View'
+        ])
         expect(screen.queryByText('You have no current requests.')).not.toBeInTheDocument()
     })
 

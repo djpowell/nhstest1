@@ -398,7 +398,9 @@ app.MapGet("/api/requests", async (HttpContext context, AppDbContext db) =>
 
     // TODO select columns
     // return db.SpaceRequests.ToList();
-    var ret = await requests.Select(r => new SpaceRequestDetailsDto()
+    var ret = await requests.OrderByDescending(r => r.RequestCreatedTime)
+        .ThenByDescending(r => r.SpaceRequestId)
+        .Select(r => new SpaceRequestDetailsDto()
     {
         SpaceRequestId = r.SpaceRequestId,
         BuildingId = r.Building.BuildingId,
