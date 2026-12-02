@@ -130,7 +130,26 @@ describe('SelectDates duration', () => {
         expect(screen.getByRole('gridcell', {name: '2'})).toBeEnabled()
     })
 
-    it('reports a cleared picker value to the page', async () => {
+    it('leaves the end blank when selecting a start date', async () => {
+        const onChange = vi.fn()
+        const ControlledDates = () => {
+            const [value, setValue] = useState<RequestDates>({startDate: null, endDate: null})
+            return <SelectDates user={user} value={value} onChange={nextValue => {
+                onChange(nextValue)
+                setValue(nextValue)
+            }} onValidationError={() => {}}/>
+        }
+        render(<LocalizationProvider dateAdapter={AdapterDayjs}><ControlledDates/></LocalizationProvider>)
+
+        await userEvent.click(screen.getAllByRole('button', {name: /Choose date/})[0])
+        await userEvent.click(screen.getAllByRole('gridcell', {name: '15'})[0])
+
+        await waitFor(() => expect(onChange.mock.lastCall?.[0].startDate).not.toBeNull())
+        expect(onChange.mock.lastCall?.[0].endDate).toBeNull()
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('preserves the end date when changing or clearing the start', async () => {
         const onChange = vi.fn()
         const onValidationError = vi.fn()
         const ControlledDates = () => {
@@ -155,10 +174,17 @@ describe('SelectDates duration', () => {
             </LocalizationProvider>,
         )
 
+        await userEvent.click(screen.getAllByRole('button', {name: /Choose date/})[0])
+        await userEvent.click(screen.getByRole('gridcell', {name: '2'}))
+        await waitFor(() => expect(onChange.mock.lastCall?.[0].startDate.date()).toBe(2))
+        expect(onChange.mock.lastCall?.[0].endDate.isSame(dayjs('2025-02-01T11:15'))).toBe(true)
+        expect(screen.getByRole('alert')).toHaveTextContent('Ensure that the end date is after the start date')
+
+        await userEvent.keyboard('{Escape}')
         await userEvent.click(screen.getByRole('group', {name: 'Start'}))
         await userEvent.keyboard('{Control>}a{/Control}{Backspace}')
 
         await waitFor(() => expect(onChange.mock.lastCall?.[0].startDate).toBeNull())
-        expect(onChange.mock.lastCall?.[0].endDate).toBeNull()
+        expect(onChange.mock.lastCall?.[0].endDate.isSame(dayjs('2025-02-01T11:15'))).toBe(true)
     })
 })

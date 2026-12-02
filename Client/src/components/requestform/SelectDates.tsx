@@ -36,10 +36,7 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
                         value={value.startDate}
                         onError={error => onValidationError('startDate', error !== null)}
                         slotProps={{textField: {required: true}}}
-                        // it is assumed that most requests will be for a single day,
-                        // so when the start date is changed, we update the end date to
-                        // be the same date as the start
-                        onChange={v => onChange({...value, startDate: v, endDate: v})}
+                        onChange={v => onChange({...value, startDate: v})}
                     />
                 </TableCell>
             </TableRow>

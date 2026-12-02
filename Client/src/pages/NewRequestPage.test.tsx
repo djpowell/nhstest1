@@ -17,6 +17,7 @@ vi.mock('../components/requestform/SelectDates.tsx', () => ({
         onValidationError?: (field: 'startDate' | 'endDate', hasError: boolean) => void
     }) => <>
         <button onClick={() => onChange({startDate: null, endDate: null})}>Clear dates</button>
+        <button onClick={() => onChange({startDate: dayjs('2025-02-01T09:30:00'), endDate: null})}>Set start only</button>
         <button onClick={() => onChange({startDate: dayjs('invalid'), endDate: dayjs('2025-02-01T10:30:00')})}>Set invalid dates</button>
         <button onClick={() => onChange({
             startDate: dayjs('2025-02-01T11:30:00'),
@@ -298,6 +299,9 @@ describe('NewRequestPage date and location validation', () => {
         render(<NewRequestPage user={user}/>)
 
         const nextButton = screen.getByRole('button', {name: 'Next'})
+        expect(nextButton).toBeDisabled()
+
+        fireEvent.click(screen.getByRole('button', {name: 'Set start only'}))
         expect(nextButton).toBeDisabled()
 
         fireEvent.click(screen.getByRole('button', {name: 'Set invalid dates'}))
