@@ -21,10 +21,11 @@
 
 ## Links
 
-### Design discussion
-
-[DESIGN.md](DESIGN.md)
-
 ### Screenshots of interactions
 
 [SCREENSHOTS.md](SCREENSHOTS.md)
+
+### README
+
+[README.md](README.md)
+
