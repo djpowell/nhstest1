@@ -20,6 +20,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                 <TableCell component="th">Cost Code</TableCell>
                 <TableCell component="td">
                     <TextField label="Cost Code"
+                               sx={{width: 200, maxWidth: '100%'}}
                                required
                                value={value.costCode}
                                onChange={event => onChange({...value, costCode: event.target.value})}/>
@@ -29,6 +30,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                 <TableCell component="th">Budget Holder Name</TableCell>
                 <TableCell component="td">
                     <TextField label="Budget Holder Name"
+                               sx={{width: 200, maxWidth: '100%'}}
                                required
                                value={value.budgetHolderName}
                                onChange={event => onChange({...value, budgetHolderName: event.target.value})}/>
@@ -38,6 +40,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
                 <TableCell component="th">Budget Holder Email</TableCell>
                 <TableCell component="td">
                     <TextField label="Budget Holder Email"
+                               sx={{width: 200, maxWidth: '100%'}}
                                type="email"
                                required
                                error={emailError}
