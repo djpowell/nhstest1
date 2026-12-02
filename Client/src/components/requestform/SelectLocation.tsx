@@ -1,4 +1,4 @@
-import {Alert, Autocomplete, TextField, Typography} from "@mui/material";
+import {Alert, Autocomplete, Table, TableBody, TableCell, TableRow, TextField} from "@mui/material";
 import {useEffect, useState} from "react";
 import {fetchBuildings, type Building} from "../../api/buildings.ts";
 import {fetchRegions, type Region} from "../../api/regions.ts";
@@ -121,8 +121,8 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
         ? buildingsResult.options
         : [];
 
-    return <>
-        <Typography component="h2" variant="h4">Select location:</Typography>
+    return <Table><TableBody>
+        <TableRow><TableCell>
         {regionsError && <Alert severity="error">{regionsError}</Alert>}
         <Autocomplete
             options={regions}
@@ -148,6 +148,8 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             isOptionEqualToValue={(option, selectedRegion) => option.regionId === selectedRegion.regionId}
             renderInput={params => <TextField {...params} label="Region" />}
         />
+        </TableCell></TableRow>
+        <TableRow><TableCell>
         {value.regionId !== null && sitesError && <Alert severity="error">{sitesError}</Alert>}
         <Autocomplete
             options={availableSites}
@@ -173,6 +175,8 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             isOptionEqualToValue={(option, selectedSite) => option.siteId === selectedSite.siteId}
             renderInput={params => <TextField {...params} label="Site" />}
         />
+        </TableCell></TableRow>
+        <TableRow><TableCell>
         {value.regionId !== null && value.siteId !== null && buildingsError &&
             <Alert severity="error">{buildingsError}</Alert>}
         <Autocomplete
@@ -200,5 +204,6 @@ export default function SelectLocation({value, onChange}: SelectLocationProps) {
             renderInput={params =>
                 <TextField {...params} label="Building" required helperText="Select a building to continue."/>}
         />
-    </>;
+        </TableCell></TableRow>
+    </TableBody></Table>;
 }
