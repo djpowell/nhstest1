@@ -86,6 +86,7 @@ describe('RequestsPage', () => {
         render(<MemoryRouter><RequestsPage status="submitted" administrator={administrator} /></MemoryRouter>)
 
         const table = await screen.findByRole('table')
+        expect(within(table).getByRole('columnheader', {name: 'Status'})).toHaveStyle({fontWeight: '700'})
         const headers = within(table).getAllByRole('columnheader').map(cell => cell.textContent)
         expect(headers).toEqual([
             'Status', ...(administrator ? ['Requested by'] : []), 'Request Created Time',

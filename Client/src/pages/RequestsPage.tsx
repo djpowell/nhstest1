@@ -18,7 +18,7 @@ import DateFriendly from '../components/util/DateFriendly.tsx'
 function RequestTable({requests, administrator}: {requests: StructuredRequestDetails[], administrator: boolean}) {
     return <TableContainer>
         <Table>
-            <TableHead>
+            <TableHead sx={{'& .MuiTableCell-head': {fontWeight: 700}}}>
                 <TableRow>
                     <TableCell>Status</TableCell>
                     {administrator && <TableCell>Requested by</TableCell>}
