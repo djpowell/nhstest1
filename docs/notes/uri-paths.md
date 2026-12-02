@@ -7,8 +7,11 @@
 | `/requests`     | All personal requests |
 | `/requests/pending` | Submitted requests |
 | `/requests/processed` | Approved or rejected requests |
-| `/requests/new` | Create request form            |
-| `/requests/:id` | View a request details         |
+| `/requests/new` | Create request form; requester role only |
+| `/requests/:requestId` | View request details |
+| Any other browser path | Not found page |
+
+The request pages require a session; signed-out users are redirected to `/login` with the original location saved for the return journey. The login and not found pages are public.
 
 # API routes
 
@@ -18,16 +21,18 @@
 | `GET`  | `/api/auth/antiforgery`               | Public; issue a request token and cookie     |
 | `POST` | `/api/auth/login`                    | Sign in; requires an antiforgery token       |
 | `GET`  | `/api/auth/session`                  | Return current user information or `401`     |
-| `POST` | `/api/auth/logout`                   | Clear the browser cookie; requires an antiforgery token |
+| `POST` | `/api/auth/logout`                   | Clear the browser cookie; requires an antiforgery token but not a session |
 | `POST` | `/api/request/new`                   | Create a request as the signed-in user; requires the `Requester` role |
 | `POST` | `/api/requests/<id>/approval`        | Accept or reject a submitted request         |
 | `GET`  | `/api/requests`                      | Return personal requests or administrator status lists |
-| `GET`  | `/api/requests/<id>`                 | Return request details/confirmation form     |
+| `GET`  | `/api/requests/<id>`                 | Return request details for the owner or an administrator |
 | `GET`  | `/api/locations`                     | Return list of regions                       |
 | `GET`  | `/api/locations/<regionId>`          | Return list of sites                         |
 | `GET`  | `/api/locations/<regionId>/<siteId>` | Return list of buildings                     |
 
-All request and location endpoints require a valid session. Every unsafe API operation requires the `X-CSRF-TOKEN` header from a fresh antiforgery-token request.
+All request and location endpoints require a valid session. The listed POST endpoints require the `X-CSRF-TOKEN` header and corresponding antiforgery cookie; the client fetches a token before each POST. Login is limited to five attempts per minute per remote IP (`429` when exceeded). API authentication failures return `401` or `403` rather than redirecting to a login page.
+
+Request, region and site IDs in API paths must be integers. Request details return `404` both for a missing request and for another user's request when the caller is not an administrator. The buildings endpoint filters by site ID only; it does not validate that the site belongs to the supplied region. Unmatched `/api` paths return `404` rather than the React application; unmatched non-file paths outside `/api` fall back to the application, which displays its not found page.
 
 The pending and processed views show all users' requests to administrators and only the signed-in user's requests to requesters.
 
@@ -45,5 +50,5 @@ The pending and processed views show all users' requests to administrators and o
 
 The status filters compare `DimStatus.StatusCaption` with `Submitted`, `Approved`, and `Rejected`. The repository does not contain authoritative production dimension seeds, and request creation assumes submitted status ID `1`; before deployment confirm the deployed captions and ID assumption, and update the status handling consistently if they differ.
 
-The approval endpoint accepts `{"decision":"accept"}` or `{"decision":"reject"}`; the route ID identifies the request. It requires a signed-in user whose current database role ID is `2`, and a valid `X-CSRF-TOKEN` header. It only transitions requests still at Submitted (`StatusId = 1`). Acceptance sets status ID `2` and the approval timestamp; rejection uses the unique `DimStatus` caption `Rejected`. It returns `204` on success, `400` for invalid decisions, `403` for non-administrators, `404` for missing requests, `409` if the request was already decided, and a safe `500` if the status lookup data is invalid.
+The approval endpoint accepts `{"decision":"accept"}` or `{"decision":"reject"}`; the route ID identifies the request. It requires a signed-in user whose current database role ID is `2`, and a valid `X-CSRF-TOKEN` header. It only transitions requests still at Submitted (`StatusId = 1`). Acceptance sets status ID `2` and the approval timestamp; rejection uses the unique `DimStatus` caption `Rejected`. After the update, it sends a decision email to the requester. It returns `204` on success, `400` for invalid decisions, `403` for non-administrators, `404` for missing requests, `409` if the request was already decided, and a safe `500` if the status lookup data is invalid.
 
