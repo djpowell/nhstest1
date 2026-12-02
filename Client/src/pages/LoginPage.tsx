@@ -46,7 +46,7 @@ export default function LoginPage() {
     }
 
     return (
-        <Stack component="form" aria-label="Sign in" spacing={2} onSubmit={handleSubmit} noValidate sx={{ maxWidth: 420 }}>
+        <Stack component="form" aria-label="Sign in" spacing={2} onSubmit={handleSubmit} noValidate sx={{ maxWidth: 420, mx: 'auto' }}>
             <Typography component="h1" variant="h5">Sign in</Typography>
             {error && <Alert severity="error">{error}</Alert>}
             <TextField
