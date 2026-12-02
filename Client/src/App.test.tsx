@@ -63,6 +63,17 @@ beforeEach(() => {
 })
 
 describe('request list navigation', () => {
+    it.each(['Requester', 'Administrator'])('orders request links for %s', role => {
+        useSessionMock.mockReturnValue({
+            session: {status: 'signedIn', user: {...user, role}},
+            signIn: vi.fn(async () => user),
+            signOut: vi.fn(async () => undefined),
+        })
+        render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
+
+        const links = screen.getAllByRole('link').map(link => link.getAttribute('href'))
+        expect(links.slice(0, 3)).toEqual(['/requests/pending', '/requests/processed', '/requests'])
+    })
     it('redirects the root URL to pending requests', () => {
         render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
 

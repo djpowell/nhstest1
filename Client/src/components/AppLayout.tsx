@@ -31,9 +31,9 @@ export default function AppLayout() {
                         <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
                                 {[
-                                    { to: '/requests', label: 'Request History' },
                                     { to: '/requests/pending', label: session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests' },
                                     { to: '/requests/processed', label: 'Processed Requests' },
+                                    { to: '/requests', label: 'Request History' },
                                     ...(session.status === 'signedIn' && session.user.role === 'Requester'
                                         ? [{ to: '/requests/new', label: 'New request' }] : []),
                                 ].map(({ to, label }) => (
