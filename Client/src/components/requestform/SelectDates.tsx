@@ -34,7 +34,6 @@ export default function SelectDates({user, value, onChange, onValidationError}: 
                     <DateTimePicker
                         label="Start"
                         value={value.startDate}
-                        maxDateTime={value.endDate?.isValid() ? value.endDate : undefined}
                         onError={error => onValidationError('startDate', error !== null)}
                         slotProps={{textField: {required: true}}}
                         // it is assumed that most requests will be for a single day,

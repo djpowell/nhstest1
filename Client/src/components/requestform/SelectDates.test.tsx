@@ -115,13 +115,19 @@ describe('SelectDates duration', () => {
         await waitFor(() => expect(onValidationError).toHaveBeenCalledWith('startDate', true))
     })
 
-    it('reports min and max date-time constraint errors to the page', async () => {
+    it('reports the end date constraint error to the page', async () => {
         const onValidationError = renderDates('2025-02-03T12:30', '2025-02-01T10:15')
 
         await waitFor(() => {
-            expect(onValidationError).toHaveBeenCalledWith('startDate', true)
             expect(onValidationError).toHaveBeenCalledWith('endDate', true)
         })
+    })
+
+    it('allows selecting a start date after the current end date', async () => {
+        renderDates('2025-02-01T10:15', '2025-02-01T11:15')
+
+        await userEvent.click(screen.getAllByRole('button', {name: /Choose date/})[0])
+        expect(screen.getByRole('gridcell', {name: '2'})).toBeEnabled()
     })
 
     it('reports a cleared picker value to the page', async () => {
