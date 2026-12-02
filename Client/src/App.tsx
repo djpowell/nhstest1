@@ -26,6 +26,8 @@ export default function App() {
                     <Route index element={<LaunchPage />} />
                     <Route path="login" element={<LoginPage />} />
                     <Route path="requests" element={<AuthenticatedRoute>{() => <RequestsPage />}</AuthenticatedRoute>} />
+                    <Route path="requests/pending" element={<AuthenticatedRoute>{user => <RequestsPage key="pending" status="submitted" administrator={user.role === 'Administrator'} />}</AuthenticatedRoute>} />
+                    <Route path="requests/processed" element={<AuthenticatedRoute>{user => <RequestsPage key="processed" status="decided" administrator={user.role === 'Administrator'} />}</AuthenticatedRoute>} />
                     <Route path="requests/new" element={<NewRequestRoute />} />
                     <Route path="requests/:requestId" element={<AuthenticatedRoute>{user => <RequestDetailsPage user={user} />}</AuthenticatedRoute>} />
                     <Route path="*" element={<NotFoundPage />} />

@@ -62,6 +62,18 @@ afterEach(() => {
 })
 
 describe('RequestsPage', () => {
+    it.each([
+        ['all', 'current'],
+        ['submitted', 'pending'],
+        ['decided', 'processed']
+    ] as const)('shows the empty message for %s requests', async (status, label) => {
+        fetchRequestsMock.mockResolvedValue([])
+        render(<MemoryRouter><RequestsPage status={status} /></MemoryRouter>)
+
+        expect(await screen.findByText(`You have no ${label} requests.`)).toBeInTheDocument()
+        expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    })
+
     it('renders request list values from the structured model', async () => {
         render(<MemoryRouter><RequestsPage /></MemoryRouter>)
 
@@ -69,6 +81,7 @@ describe('RequestsPage', () => {
             expect(screen.getByRole('cell', {name: 'CC-123'})).toBeInTheDocument()
             expect(screen.getByRole('cell', {name: '8'})).toBeInTheDocument()
         })
+        expect(screen.queryByText('You have no current requests.')).not.toBeInTheDocument()
     })
 
     it('opens the selected request when Edit is clicked', async () => {

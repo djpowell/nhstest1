@@ -9,12 +9,14 @@ import dayjs from 'dayjs'
 import {useSession} from './auth/SessionContext'
 import type {Location, RequestDates} from './models/spaceRequest'
 import App from './App'
+import {fetchRequests} from './api/requests'
 
 vi.mock('./auth/SessionContext', () => ({
     SessionProvider: ({children}: {children: ReactNode}) => children,
     useSession: vi.fn()
 }))
 vi.mock('./api/request.ts', () => ({submitNewRequest: vi.fn()}))
+vi.mock('./api/requests', () => ({fetchRequests: vi.fn()}))
 vi.mock('./components/requestform/SelectDates.tsx', () => ({
     default: ({onChange, onValidationError}: {
         onChange: (value: RequestDates) => void
@@ -52,10 +54,31 @@ const user = {
 const useSessionMock = vi.mocked(useSession)
 
 beforeEach(() => {
+    vi.mocked(fetchRequests).mockResolvedValue([])
     useSessionMock.mockReturnValue({
         session: {status: 'signedIn', user},
         signIn: vi.fn(async () => user),
         signOut: vi.fn(async () => undefined),
+    })
+})
+
+describe('request list navigation', () => {
+    it.each(['Requester', 'Administrator'])('loads the appropriate lists for %s', async role => {
+        useSessionMock.mockReturnValue({
+            session: {status: 'signedIn', user: {...user, role}},
+            signIn: vi.fn(async () => user),
+            signOut: vi.fn(async () => undefined),
+        })
+        render(<MemoryRouter initialEntries={['/requests']}><App /></MemoryRouter>)
+
+        expect(screen.getByRole('heading', {name: 'All Requests'})).toBeInTheDocument()
+        expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'all', 'mine')
+        fireEvent.click(screen.getByRole('link', {name: 'Pending Requests'}))
+        expect(await screen.findByRole('heading', {name: 'Pending Requests'})).toBeInTheDocument()
+        expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'submitted', role === 'Administrator' ? 'all' : 'mine')
+        fireEvent.click(screen.getByRole('link', {name: 'Processed Requests'}))
+        expect(await screen.findByRole('heading', {name: 'Processed Requests'})).toBeInTheDocument()
+        expect(fetchRequests).toHaveBeenLastCalledWith(expect.any(AbortSignal), 'decided', role === 'Administrator' ? 'all' : 'mine')
     })
 })
 

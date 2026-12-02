@@ -34,6 +34,16 @@ afterEach(() => {
 })
 
 describe('fetchRequests', () => {
+    it.each([
+        ['submitted', 'mine'], ['decided', 'mine'], ['submitted', 'all'], ['decided', 'all']
+    ] as const)('sends the %s status and %s scope', async (status, scope) => {
+        const fetchMock = vi.fn().mockResolvedValue({ok: true, json: vi.fn().mockResolvedValue([])})
+        vi.stubGlobal('fetch', fetchMock)
+
+        await fetchRequests(undefined, status, scope)
+
+        expect(fetchMock).toHaveBeenCalledWith(`/api/requests?scope=${scope}&status=${status}`, expect.anything())
+    })
     it('converts complete API responses into structured requests', async () => {
         const json = vi.fn().mockResolvedValue([request])
         const fetchMock = vi.fn().mockResolvedValue({ ok: true, json })

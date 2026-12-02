@@ -4,7 +4,9 @@
 |-----------------|--------------------------------|
 | `/`             | Launch page                    |
 | `/login`        | Sign in with an existing user account |
-| `/requests`     | Welcome page; List of requests |
+| `/requests`     | All personal requests |
+| `/requests/pending` | Submitted requests |
+| `/requests/processed` | Approved or rejected requests |
 | `/requests/new` | Create request form            |
 | `/requests/:id` | View a request details         |
 
@@ -26,6 +28,8 @@
 | `GET`  | `/api/locations/<regionId>/<siteId>` | Return list of buildings                     |
 
 All request and location endpoints require a valid session. Every unsafe API operation requires the `X-CSRF-TOKEN` header from a fresh antiforgery-token request.
+
+The pending and processed views show all users' requests to administrators and only the signed-in user's requests to requesters.
 
 `GET /api/requests` supports these query variations:
 

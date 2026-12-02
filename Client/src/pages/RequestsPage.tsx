@@ -8,7 +8,7 @@ import {Button,
     TableRow,
     Typography
 } from '@mui/material'
-import {fetchRequests} from '../api/requests'
+import {fetchRequests, type RequestListStatus} from '../api/requests'
 import type {StructuredRequestDetails} from '../models/spaceRequest.ts'
 import {Link} from 'react-router'
 
@@ -39,7 +39,7 @@ function RequestTable({requests}: {requests: StructuredRequestDetails[]}) {
     </TableContainer>;
 }
 
-export default function RequestsPage() {
+export default function RequestsPage({status = 'all', administrator = false}: {status?: RequestListStatus, administrator?: boolean}) {
     const [requests, setRequests] = useState<StructuredRequestDetails[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -47,7 +47,7 @@ export default function RequestsPage() {
     useEffect(() => {
         const controller = new AbortController()
 
-        fetchRequests(controller.signal)
+        fetchRequests(controller.signal, status, administrator && status !== 'all' ? 'all' : 'mine')
             .then(data => {
                 if (!controller.signal.aborted) setRequests(data)
             })
@@ -61,17 +61,19 @@ export default function RequestsPage() {
             })
 
         return () => controller.abort()
-    }, [])
+    }, [status, administrator])
 
     return (
         <>
-            <Typography component="h1" variant="h4">Requests</Typography>
+            <Typography component="h1" variant="h4">{status === 'all' ? 'All Requests' : status === 'submitted' ? 'Pending Requests' : 'Processed Requests'}</Typography>
             {loading &&
                 <Typography>Loading...</Typography>}
             {error &&
                 <Typography color="error">{error}</Typography>}
             {!loading && !error &&
-                <RequestTable requests={requests} />}
+                (requests.length === 0
+                    ? <Typography>You have no {status === 'all' ? 'current' : status === 'submitted' ? 'pending' : 'processed'} requests.</Typography>
+                    : <RequestTable requests={requests} />)}
         </>
     )
 }

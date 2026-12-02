@@ -290,10 +290,22 @@ app.MapPost("/api/requests/{requestId:int}/approval", async Task<IResult> (
     return Results.NoContent();
 }).RequireAuthorization().AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
-app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
+app.MapGet("/api/requests/{requestId:int}", async Task<IResult> (HttpContext context, AppDbContext db, int requestId) =>
 {
+    if (!int.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None,
+            CultureInfo.InvariantCulture, out var userId) || userId <= 0)
+    {
+        return Results.Unauthorized();
+    }
+
+    var requests = db.SpaceRequests.Where(r => r.SpaceRequestId == requestId);
+    if (!context.User.IsInRole("Administrator"))
+    {
+        requests = requests.Where(r => r.RequesterUserId == userId);
+    }
+
     // TODO remove dupe select logic
-    return db.SpaceRequests.Where(r => r.SpaceRequestId == requestId)
+    var request = await requests
         .Select(r => new SpaceRequestDetailsDto
         {
             SpaceRequestId = r.SpaceRequestId, 
@@ -320,7 +332,8 @@ app.MapGet("/api/requests/{requestId:int}", (AppDbContext db, int requestId) =>
             RoleId = r.RequesterUser.Role.RoleId,
             RoleCaption = r.RequesterUser.Role.RoleCaption,
             AdditionalRequirements = r.AdditionalRequirements
-        }).SingleOrDefault();
+        }).SingleOrDefaultAsync(context.RequestAborted);
+    return request is null ? Results.NotFound() : Results.Ok(request);
 }).RequireAuthorization();
 
 app.MapGet("/api/requests", async (HttpContext context, AppDbContext db) =>

@@ -56,7 +56,7 @@ public class LoginTests
         var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"), value => value.StartsWith("nhstest1.session="));
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=lax", cookie, StringComparison.OrdinalIgnoreCase);
-        var expected = new AuthSessionDto(42, "Test User", "Administrator", Email);
+        var expected = new AuthSessionDto(42, "Test User", "Administrator", 1, Email);
         Assert.Equal(expected, await response.Content.ReadFromJsonAsync<AuthSessionDto>());
         var session = await client.GetAsync("/api/auth/session");
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
