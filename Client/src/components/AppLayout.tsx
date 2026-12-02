@@ -30,7 +30,6 @@ export default function AppLayout() {
                     <Box component="nav" aria-label="Main navigation" sx={{ width: '100%', minWidth: 0 }}>
                         <Stack direction="row" spacing={2} sx={{ minWidth: 0, alignItems: 'center' }}>
                             <Stack direction="row" spacing={2} sx={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap' }}>
-                                <Link component={RouterLink} to="/">Launch</Link>
                                 {[
                                     { to: '/requests', label: 'All Requests' },
                                     { to: '/requests/pending', label: session.status === 'signedIn' && session.user.role === 'Administrator' ? 'Outstanding Requests' : 'Pending Requests' },

@@ -63,6 +63,14 @@ beforeEach(() => {
 })
 
 describe('request list navigation', () => {
+    it('redirects the root URL to pending requests', () => {
+        render(<MemoryRouter initialEntries={['/']}><App /></MemoryRouter>)
+
+        expect(screen.getByRole('heading', {name: 'Pending Requests'})).toBeInTheDocument()
+        expect(screen.getByRole('link', {name: 'Pending Requests'})).toHaveAttribute('aria-current', 'page')
+        expect(screen.queryByRole('link', {name: 'Launch'})).not.toBeInTheDocument()
+        expect(fetchRequests).toHaveBeenCalledWith(expect.any(AbortSignal), 'submitted', 'mine')
+    })
     it.each([
         ['/requests', 'All Requests'],
         ['/requests/pending', 'Pending Requests'],

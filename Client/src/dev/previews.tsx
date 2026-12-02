@@ -1,7 +1,6 @@
 ﻿import {ComponentPreview, Previews} from "@react-buddy/ide-toolbox";
 import {PaletteTree} from "./palette";
 import RequestsPage from "../pages/RequestsPage.tsx";
-import LaunchPage from "../pages/LaunchPage.tsx";
 import LoginPage from "../pages/LoginPage.tsx";
 import NewRequestPage from "../pages/NewRequestPage.tsx";
 import NotFoundPage from "../pages/NotFoundPage.tsx";
@@ -90,9 +89,6 @@ const ComponentPreviews = () => {
         <Previews palette={<PaletteTree/>}>
             <ComponentPreview path="/Page">
                 <RequestsPage />
-            </ComponentPreview>
-            <ComponentPreview path="/LaunchPage">
-                <LaunchPage/>
             </ComponentPreview>
             <ComponentPreview path="/LoginPage">
                 <LoginPage/>

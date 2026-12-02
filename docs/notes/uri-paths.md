@@ -2,7 +2,7 @@
 
 | Path            | Description                    |
 |-----------------|--------------------------------|
-| `/`             | Launch page                    |
+| `/`             | Redirect to `/requests/pending` |
 | `/login`        | Sign in with an existing user account |
 | `/requests`     | All personal requests |
 | `/requests/pending` | Submitted requests |

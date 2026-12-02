@@ -30,7 +30,7 @@ function renderLayout(session: SessionState) {
         <MemoryRouter>
             <Routes>
                 <Route element={<AppLayout />}>
-                    <Route index element={<div>Launch page</div>} />
+                    <Route index element={<div>Home</div>} />
                     <Route path="login" element={<div>Login page</div>} />
                 </Route>
             </Routes>
