@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Server.Authentication;
 using Server.Data;
 using Server.DTOs;
+using Server.EmailService;
 using Server.Models;
 
 const string sessionScheme = "UsersTableSession";
@@ -75,6 +76,17 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(1)
         }));
 });
+
+var folder = builder.Configuration["FakeEmail:Folder"];
+if (string.IsNullOrWhiteSpace(folder))
+    throw new InvalidOperationException("FakeEmail:Folder must be configured.");
+
+var webRoot = builder.Environment.WebRootPath
+    ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+var emailFolder = Path.GetFullPath(folder, webRoot);
+Directory.CreateDirectory(emailFolder);
+
+builder.Services.AddSingleton<IEmailService>(new FolderEmailService(emailFolder));
 
 var app = builder.Build();
 
