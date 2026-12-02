@@ -85,8 +85,8 @@ describe('RequestsPage', () => {
         ])
         const cells = within(table).getAllByRole('cell').map(cell => cell.textContent)
         expect(cells).toEqual([
-            'Approved', ...(administrator ? ['Requester'] : []), '01/01/2025 10:11 AM',
-            '02/01/2025 9:30 AM', '02/01/2025 10:45 AM', 'View'
+            'Approved', ...(administrator ? ['Requester'] : []), '01/01/2025 10:11',
+            '01/02/2025 09:30', '01/02/2025 10:45', 'View'
         ])
         expect(screen.queryByText('You have no current requests.')).not.toBeInTheDocument()
     })

@@ -16,6 +16,12 @@ describe('DateFriendly', () => {
         expect(screen.getByText('Thursday, 16 August 2018 20:02')).toBeInTheDocument()
     })
 
+    it('uses a 24-hour clock with the default locale', () => {
+        render(<DateFriendly date={dayjs('2018-08-16T20:02:00').locale('en')}/>)
+
+        expect(screen.getByText('Thursday, 16 August 2018 20:02')).toBeInTheDocument()
+    })
+
     it('renders nothing when the date is null or omitted', () => {
         const {container, rerender} = render(<DateFriendly date={null}/>)
 
