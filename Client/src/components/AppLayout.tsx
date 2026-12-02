@@ -28,6 +28,13 @@ export default function AppLayout() {
             <AppBar position="fixed" color="default">
                 <Toolbar sx={{ bgcolor: 'primary.main', color: 'primary.contrastText' }}>
                     <Typography component="div" variant="h4">MPFT Clinic Space</Typography>
+                    {session.status === 'signedIn' && (
+                        <Typography component="div" sx={{ ml: 'auto', pl: 2, textAlign: 'right' }}>
+                            {session.user.role === 'Administrator'
+                                ? 'Administer Clinical Space Request Approvals'
+                                : 'Request Clinical Spaces'}
+                        </Typography>
+                    )}
                 </Toolbar>
                 <Toolbar>
                     <Box component="nav" aria-label="Main navigation" sx={{ width: '100%', minWidth: 0 }}>
@@ -55,19 +62,7 @@ export default function AppLayout() {
                             </Stack>
                             <Stack direction="row" spacing={1} sx={{ flexShrink: 0, ml: 'auto', alignItems: 'center' }}>
                                 {session.status === 'signedIn' ? (
-                                    <>
-                                        <Stack spacing={0} sx={{ minWidth: 0, maxWidth: { xs: '5rem', sm: '12rem' } }}>
-                                            <Typography component="span" variant="subtitle2" noWrap title={session.user.name}
-                                                        sx={{ fontWeight: 600, lineHeight: 1.2 }}>
-                                                {session.user.name}
-                                            </Typography>
-                                            <Typography component="span" variant="caption" noWrap title={`Role: ${session.user.role}`}
-                                                        sx={{ color: 'text.secondary', lineHeight: 1.2 }}>
-                                                Role: {session.user.role}
-                                            </Typography>
-                                        </Stack>
-                                        <Button onClick={handleSignOut} disabled={isSigningOut}>Sign out</Button>
-                                    </>
+                                    <Button onClick={handleSignOut} disabled={isSigningOut}>Sign out</Button>
                                 ) : <Link component={RouterLink} to="/login">Login</Link>}
                             </Stack>
                         </Stack>

@@ -44,11 +44,15 @@ afterEach(() => {
 })
 
 describe('AppLayout', () => {
-    it('shows the signed-in user name and role together in the header', () => {
-        renderLayout({status: 'signedIn', user})
+    it.each([
+        ['Administrator', 'Administer Clinical Space Request Approvals'],
+        ['Requester', 'Request Clinical Spaces'],
+    ])('shows the banner label for %s', (role, label) => {
+        renderLayout({status: 'signedIn', user: {...user, role}})
 
-        expect(screen.getByText('Test User')).toBeInTheDocument()
-        expect(screen.getByText('Role: Administrator')).toBeInTheDocument()
+        expect(screen.getByText(label)).toBeInTheDocument()
+        expect(screen.queryByText('Test User')).not.toBeInTheDocument()
+        expect(screen.queryByText(`Role: ${role}`)).not.toBeInTheDocument()
     })
 
     it('shows the login link when signed out', () => {
@@ -56,7 +60,8 @@ describe('AppLayout', () => {
 
         expect(screen.getByRole('link', {name: 'Login'})).toBeInTheDocument()
         expect(screen.queryByRole('link', {name: 'New request'})).not.toBeInTheDocument()
-        expect(screen.queryByText('Role: Administrator')).not.toBeInTheDocument()
+        expect(screen.queryByText('Administer Clinical Space Request Approvals')).not.toBeInTheDocument()
+        expect(screen.queryByText('Request Clinical Spaces')).not.toBeInTheDocument()
     })
 
     it('shows the new request link to requesters', () => {
