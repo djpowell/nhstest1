@@ -2,6 +2,7 @@
 
 import {cleanup, fireEvent, render, screen} from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
+import userEvent from '@testing-library/user-event'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {MemoryRouter, Route, Routes} from 'react-router'
 import {useSession} from '../auth/SessionContext'
@@ -18,6 +19,28 @@ afterEach(() => {
 })
 
 describe('LoginPage navigation', () => {
+    it('limits email to 100 characters without limiting password input', async () => {
+        vi.mocked(useSession).mockReturnValue({
+            session: {status: 'signedOut'},
+            signIn,
+            signOut: vi.fn(),
+        })
+        render(<MemoryRouter><LoginPage /></MemoryRouter>)
+        const email = screen.getByLabelText(/Email/)
+        const password = screen.getByLabelText(/Password/)
+
+        expect(email).toHaveAttribute('maxlength', '100')
+        expect(password).not.toHaveAttribute('maxlength')
+
+        const user = userEvent.setup()
+        fireEvent.change(email, {target: {value: 'e'.repeat(99)}})
+        await user.type(email, 'ee')
+        await user.type(password, 'password')
+
+        expect(email).toHaveValue('e'.repeat(100))
+        expect(password).toHaveValue('password')
+    })
+
     it.each(['signedOut', 'signedIn'] as const)('goes home for %s even with a return path', async status => {
         vi.mocked(useSession).mockReturnValue({
             session: status === 'signedIn' ? {status, user} : {status},

@@ -101,7 +101,7 @@ public class RequestAccessTests
             }
             var building = new Building { BuildingId = 1, BuildingName = "Building", Site = new Site { SiteId = 1, SiteName = "Site", Region = new Region { RegionId = 1, RegionName = "Region" } } };
             var status = new DimStatus { StatusId = 1, StatusCaption = "Submitted" };
-            var approved = new DimStatus { StatusId = 2, StatusCaption = "Approved" };
+            var approved = new DimStatus { StatusId = 2, StatusCaption = "Accepted" };
             db.SpaceRequests.AddRange(
                 new SpaceRequest { SpaceRequestId = 101, RequesterUser = one, Building = building, Status = status, RequestCreatedTime = new DateTime(2025, 1, 2) },
                 new SpaceRequest { SpaceRequestId = 102, RequesterUser = two, Building = building, Status = status, RequestCreatedTime = new DateTime(2025, 1, 1) },

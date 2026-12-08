@@ -57,6 +57,7 @@ export default function LoginPage() {
                     label="Email"
                     type="email"
                     autoComplete="email"
+                    slotProps={{ htmlInput: { maxLength: 100 } }}
                     required
                     fullWidth
                     value={email}

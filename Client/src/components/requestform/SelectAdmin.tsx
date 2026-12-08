@@ -19,6 +19,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
             <FormRow label="Cost Code">
                     <TextField label="Cost Code"
                                sx={{width: 200, maxWidth: '100%'}}
+                               slotProps={{htmlInput: {maxLength: 10}}}
                                required
                                value={value.costCode}
                                onChange={event => onChange({...value, costCode: event.target.value})}/>
@@ -26,6 +27,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
             <FormRow label="Budget Holder Name">
                     <TextField label="Budget Holder Name"
                                sx={{width: 200, maxWidth: '100%'}}
+                               slotProps={{htmlInput: {maxLength: 100}}}
                                required
                                value={value.budgetHolderName}
                                onChange={event => onChange({...value, budgetHolderName: event.target.value})}/>
@@ -33,6 +35,7 @@ export default function SelectAdmin({value, onChange}: SelectAdminProps) {
             <FormRow label="Budget Holder Email">
                     <TextField label="Budget Holder Email"
                                sx={{width: 200, maxWidth: '100%'}}
+                               slotProps={{htmlInput: {maxLength: 100}}}
                                type="email"
                                required
                                error={emailError}

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
@@ -204,24 +205,119 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 }).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
 // TODO don't allow create time to be set
-app.MapPost("/api/request/new", (HttpContext context, AppDbContext db, NewSpaceRequestDto req) =>
+app.MapPost("/api/request/new", async Task<IResult> (HttpContext context, AppDbContext db, NewSpaceRequestDto? req) =>
 {
+    if (req is null)
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["request"] = ["A request body is required."]
+        });
+    }
+
+    var errors = new Dictionary<string, string[]>(StringComparer.Ordinal);
+    if (string.IsNullOrWhiteSpace(req.CostCode))
+    {
+        errors["costCode"] = ["Cost code is required."];
+    }
+    else if (req.CostCode.Length > 10)
+    {
+        errors["costCode"] = ["Cost code must be no more than 10 characters."];
+    }
+
+    if (string.IsNullOrWhiteSpace(req.BudgetHolderName))
+    {
+        errors["budgetHolderName"] = ["Budget holder name is required."];
+    }
+    else if (req.BudgetHolderName.Length > 100)
+    {
+        errors["budgetHolderName"] = ["Budget holder name must be no more than 100 characters."];
+    }
+
+    if (string.IsNullOrWhiteSpace(req.BudgetHolderEmail))
+    {
+        errors["budgetHolderEmail"] = ["Budget holder email is required."];
+    }
+    else
+    {
+        var emailErrors = new List<string>();
+        if (req.BudgetHolderEmail.Length > 100)
+        {
+            emailErrors.Add("Budget holder email must be no more than 100 characters.");
+        }
+
+        if (!Regex.IsMatch(req.BudgetHolderEmail.Trim(), @"^[^\s@]+@[^\s@]+\.[^\s@]+$"))
+        {
+            emailErrors.Add("Budget holder email must be a valid email address.");
+        }
+
+        if (emailErrors.Count > 0)
+        {
+            errors["budgetHolderEmail"] = emailErrors.ToArray();
+        }
+    }
+
+    if (req.BuildingId is null)
+    {
+        errors["buildingId"] = ["Building must be specified."];
+    }
+
+    if (req.RequestedStartTime is null)
+    {
+        errors["requestedStartTime"] = ["Requested start time is required."];
+    }
+
+    if (req.RequestedEndTime is null)
+    {
+        errors["requestedEndTime"] = ["Requested end time is required."];
+    }
+
+    if (req.RequestedStartTime is not null
+        && req.RequestedEndTime is not null
+        && req.RequestedEndTime.Value - req.RequestedStartTime.Value < TimeSpan.FromMinutes(1))
+    {
+        errors["requestedEndTime"] = ["Requested end time must be at least one minute after the start time."];
+    }
+
+    if (req.SinkRequired is null)
+    {
+        errors["sinkRequired"] = ["Sink requirement must be specified."];
+    }
+
+    if (req.CouchRequired is null)
+    {
+        errors["couchRequired"] = ["Couch requirement must be specified."];
+    }
+
+    if (errors.Count > 0)
+    {
+        return Results.ValidationProblem(errors);
+    }
+
+    if (!await db.Buildings.AnyAsync(building => building.BuildingId == req.BuildingId!.Value, context.RequestAborted))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["buildingId"] = ["The selected building does not exist."]
+        });
+    }
+
     var userId = int.Parse(context.User.FindFirstValue(ClaimTypes.NameIdentifier)!, CultureInfo.InvariantCulture);
     db.SpaceRequests.Add(new SpaceRequest
     {
         RequesterUserId = userId,
-        CostCode = req.CostCode,
-        BudgetHolderName = req.BudgetHolderName,
-        BudgetHolderEmail = req.BudgetHolderEmail,
-        BuildingId = req.BuildingId,
-        RequestedStartTime = req.RequestedStartTime,
-        RequestedEndTime = req.RequestedEndTime,
-        SinkRequired = req.SinkRequired,
-        CouchRequired = req.CouchRequired,
+        CostCode = req.CostCode!,
+        BudgetHolderName = req.BudgetHolderName!,
+        BudgetHolderEmail = req.BudgetHolderEmail!,
+        BuildingId = req.BuildingId!.Value,
+        RequestedStartTime = req.RequestedStartTime!.Value,
+        RequestedEndTime = req.RequestedEndTime!.Value,
+        SinkRequired = req.SinkRequired!.Value,
+        CouchRequired = req.CouchRequired!.Value,
         StatusId = submittedStatusId,
         AdditionalRequirements = req.AdditionalRequirements
     });
-    db.SaveChanges();
+    await db.SaveChangesAsync(context.RequestAborted);
     return Results.Ok();
 }).RequireAuthorization(policy => policy.RequireRole("Requester")).AddEndpointFilter<ApiAntiforgeryEndpointFilter>();
 
@@ -413,7 +509,7 @@ app.MapGet("/api/requests", async (HttpContext context, AppDbContext db) =>
     }
     else if (status == "decided")
     {
-        requests = requests.Where(request => request.Status.StatusCaption == "Approved"
+        requests = requests.Where(request => request.Status.StatusCaption == "Accepted"
             || request.Status.StatusCaption == "Rejected");
     }
 

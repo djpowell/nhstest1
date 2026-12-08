@@ -19,14 +19,6 @@ export default function RequestDetailsTable({request, forApproval}: RequestDetai
                     <TableCell component="th" scope="row">{request.user.name}</TableCell>
                 </TableRow>
                 <TableRow>
-                    <TableCell component="th" scope="row">Budget Holder Name</TableCell>
-                    <TableCell component="th" scope="row">{request.adminDetails.budgetHolderName}</TableCell>
-                </TableRow>
-                <TableRow>
-                    <TableCell component="th" scope="row">Budget Holder Email</TableCell>
-                    <TableCell component="th" scope="row">{request.adminDetails.budgetHolderEmail}</TableCell>
-                </TableRow>
-                <TableRow>
                     <TableCell component="th" scope="row">Region</TableCell>
                     <TableCell component="th" scope="row">{request.location.regionName}</TableCell>
                 </TableRow>
@@ -64,6 +56,18 @@ export default function RequestDetailsTable({request, forApproval}: RequestDetai
                 <TableRow>
                     <TableCell component="th" scope="row">Additional Requirements</TableCell>
                     <TableCell component="th" scope="row">{request.requirements.additionalRequirements}</TableCell>
+                </TableRow>
+                <TableRow>
+                    <TableCell component="th" scope="row">Cost Code</TableCell>
+                    <TableCell component="th" scope="row">{request.adminDetails.costCode}</TableCell>
+                </TableRow>
+                <TableRow>
+                    <TableCell component="th" scope="row">Budget Holder Name</TableCell>
+                    <TableCell component="th" scope="row">{request.adminDetails.budgetHolderName}</TableCell>
+                </TableRow>
+                <TableRow>
+                    <TableCell component="th" scope="row">Budget Holder Email</TableCell>
+                    <TableCell component="th" scope="row">{request.adminDetails.budgetHolderEmail}</TableCell>
                 </TableRow>
 
                 {adminDetails &&
